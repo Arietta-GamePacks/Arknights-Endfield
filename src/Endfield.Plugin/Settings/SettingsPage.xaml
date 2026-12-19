@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="60" />
+    </Grid.RowDefinitions>
+
+    
+    <ScrollViewer x:Name="Scroll_Content"
+                  VerticalScrollBarVisibility="Auto"
+                  Padding="0,0,12,0">
+        <Grid Margin="24,20,24,24" ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <StackPanel x:Name="Panel_Left" Spacing="20" />
+            <StackPanel x:Name="Panel_Right" Grid.Column="1" Spacing="20" />
+        </Grid>
+    </ScrollViewer>
+
+    
+    <Grid x:Name="Bar_Apply" Grid.Row="1" CornerRadius="8,0,0,0">
+        <StackPanel x:Name="Bar_Apply_Inner" Margin="24,0,24,0"
+                    HorizontalAlignment="Left" VerticalAlignment="Center"
+                    Orientation="Horizontal" />
+    </Grid>
+</Grid>
