@@ -38,11 +38,6 @@ public sealed class EndfieldPackPlugin : IPackPlugin, IPackManifestProvider
         _ => null,
     };
 
-    public IReadOnlyList<PluginMainNavItem>? GetMainNavItems() => new List<PluginMainNavItem>
-    {
-        new("game-settings", Arietta.Localization.Lang.Instance.LauncherPage_GameSetting, "\uE713"),
-    };
-
     public IReadOnlyDictionary<string, string>? GetSettingSections() => new Dictionary<string, string>
     {
         ["download"] = typeof(DownloadSettingsSection).FullName!,

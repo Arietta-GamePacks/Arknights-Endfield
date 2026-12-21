@@ -350,7 +350,7 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
                 VerticalAlignment = VerticalAlignment.Center,
                 Child = new TextBlock
                 {
-                    Text = ProviderData.T("p.page.current"),
+                    Text = ProviderData.T("provider.page.current"),
                     FontSize = 10,
                     FontWeight = Microsoft.UI.Text.FontWeights.Bold,
                     Foreground = Res("PnTextPrimary"),
@@ -745,7 +745,7 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
                 Children =
                 {
                     new FontIcon { FontSize = 14, Glyph = "\uE72C" },
-                    new TextBlock { Text = ProviderData.T("p.page.refresh"), VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = ProviderData.T("provider.page.refresh"), VerticalAlignment = VerticalAlignment.Center },
                 },
             },
         };

@@ -13,8 +13,8 @@
                   Padding="0,0,12,0">
         <Grid Margin="24,20,24,24" ColumnSpacing="24">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition />
-                <ColumnDefinition />
+                <ColumnDefinition Width="4*" />
+                <ColumnDefinition Width="5*" />
             </Grid.ColumnDefinitions>
             <StackPanel x:Name="Panel_Left" Spacing="20" />
             <StackPanel x:Name="Panel_Right" Grid.Column="1" Spacing="20" />

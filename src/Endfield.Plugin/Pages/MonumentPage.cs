@@ -324,7 +324,7 @@ public sealed class MonumentPage : Page, IPluginPageInitialize, IPluginPanelCont
                         Foreground = Res("PsGlyphOnAccent"),
                     };
                 }
-                else if (mark != "none")
+                else if (mark != "common.none")
                 {
                     TextBlock glyph = new()
                     {
@@ -891,7 +891,7 @@ public sealed class MonumentPage : Page, IPluginPageInitialize, IPluginPanelCont
             Children =
             {
                 new FontIcon { FontSize = 14, Glyph = back ? "\uE76B" : "\uE72C" },
-                new TextBlock { Text = back ? ProviderData.T("p.page.back") : ProviderData.T("p.page.refresh"), VerticalAlignment = VerticalAlignment.Center },
+                new TextBlock { Text = back ? ProviderData.T("provider.page.back") : ProviderData.T("provider.page.refresh"), VerticalAlignment = VerticalAlignment.Center },
             },
         };
 

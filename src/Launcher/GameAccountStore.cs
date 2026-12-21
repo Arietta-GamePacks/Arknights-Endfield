@@ -118,7 +118,7 @@ internal static class GameAccountStore
         string active = ResolveActiveSdkDir(server, mapPath);
         if (active.Length == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.noActiveAccount"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.noActiveAccount"));
         }
         string fingerprint = Fingerprint(active, server);
         Ids ids = ReadIds(server);
@@ -129,7 +129,7 @@ internal static class GameAccountStore
         string name = LookupName(packId, uid);
         string display = name.Length > 0 ? $"{name}  {uid}"
             : uid.Length > 0 ? uid
-            : ProviderData.T("p.err.unnamedAccount");
+            : ProviderData.T("provider.error.unnamedAccount");
 
         if (Directory.Exists(root))
         {
@@ -161,7 +161,7 @@ internal static class GameAccountStore
             Dictionary<string, string> copied = CaptureFiles(data);
             if (!Same(before, copied) || !Same(before, CaptureFiles(active)))
             {
-                throw new InvalidOperationException(ProviderData.T("p.err.cacheChanging"));
+                throw new InvalidOperationException(ProviderData.T("provider.error.cacheChanging"));
             }
             var snapshot = new Snapshot
             {
@@ -191,17 +191,17 @@ internal static class GameAccountStore
         if (string.IsNullOrWhiteSpace(id) || id is "." or ".."
             || id.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.accountNotFound"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.accountNotFound"));
         }
         string snapshotPath = Path.Combine(StoreRoot(packId), id, MetaFile);
         if (!TryLoadSnapshot(snapshotPath, out Snapshot? snapshot) || snapshot is null)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.accountNotFound"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.accountNotFound"));
         }
         string dataPath = Path.Combine(Path.GetDirectoryName(snapshotPath)!, DataDir);
         if (!Same(snapshot.Files, CaptureFiles(dataPath)))
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.badSnapshot"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.badSnapshot"));
         }
 
         string sdkRoot = SdkRoot(server);
@@ -218,7 +218,7 @@ internal static class GameAccountStore
             CopyFiles(dataPath, staging, snapshot.Files.Keys);
             if (!Same(snapshot.Files, CaptureFiles(staging)))
             {
-                throw new InvalidOperationException(ProviderData.T("p.err.badSnapshot"));
+                throw new InvalidOperationException(ProviderData.T("provider.error.badSnapshot"));
             }
             ReplaceDirectory(staging, active);
         }
@@ -321,13 +321,13 @@ internal static class GameAccountStore
         {
             if ((File.GetAttributes(current) & FileAttributes.ReparsePoint) != 0)
             {
-                throw new InvalidOperationException(ProviderData.T("p.err.badSnapshot"));
+                throw new InvalidOperationException(ProviderData.T("provider.error.badSnapshot"));
             }
             foreach (string path in Directory.GetFiles(current))
             {
                 if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
                 {
-                    throw new InvalidOperationException(ProviderData.T("p.err.badSnapshot"));
+                    throw new InvalidOperationException(ProviderData.T("provider.error.badSnapshot"));
                 }
                 result[Path.GetRelativePath(directory, path)] = Sha256(path);
             }
@@ -517,7 +517,7 @@ internal static class GameAccountStore
         {
             if (processes.Length > 0)
             {
-                throw new InvalidOperationException(ProviderData.T("p.err.gameRunning"));
+                throw new InvalidOperationException(ProviderData.T("provider.error.gameRunning"));
             }
         }
         finally

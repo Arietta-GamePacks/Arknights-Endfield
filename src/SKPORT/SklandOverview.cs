@@ -111,8 +111,8 @@ public static partial class SklandMethods
         long n = LongOf(v);
         if (n <= 0) return "";
         long hours = Math.Max(1, (DateTimeOffset.UtcNow.ToUnixTimeSeconds() - n) / 3600);
-        return hours < 48 ? ProviderData.T("k.crisis.hoursAgo", hours)
-                          : ProviderData.T("k.crisis.daysAgo", hours / 24);
+        return hours < 48 ? ProviderData.T("skland.crisis.hoursAgo", hours)
+                          : ProviderData.T("skland.crisis.daysAgo", hours / 24);
     }
 
     private static JsonObject Chip(string label, object value, string icon, bool full = false)
@@ -180,7 +180,7 @@ public static partial class SklandMethods
             if (name.Length == 0) name = ProviderUtil.GetString(info, "itemName");
             if (name.Length > 0) return name;
             string aid = Scalar(awardId);
-            if (aid.Length == 0) return ProviderData.T("k.sign.awardFallback");
+            if (aid.Length == 0) return ProviderData.T("skland.sign.awardFallback");
             int cut = aid.LastIndexOf('_');
             return cut >= 0 ? aid[(cut + 1)..] : aid;
         }
@@ -219,24 +219,24 @@ public static partial class SklandMethods
 
         return new JsonObject
         {
-            ["title"] = ProviderData.T("k.sign.title"),
+            ["title"] = ProviderData.T("skland.sign.title"),
             ["icon"] = "sign",
             ["calendar"] = days,
             ["header"] = new JsonObject
             {
                 ["status"] = new JsonObject
                 {
-                    ["text"] = ProviderData.T(signedToday ? "k.sign.already" : "k.sign.notSigned"),
+                    ["text"] = ProviderData.T(signedToday ? "skland.sign.already" : "skland.sign.notSigned"),
                     ["tone"] = signedToday ? "" : "good",
                 },
-                ["progress"] = ProviderData.T("k.sign.progress", done, AsArray(calendarEl).Count()),
+                ["progress"] = ProviderData.T("skland.sign.progress", done, AsArray(calendarEl).Count()),
                 ["extra"] = new JsonObject
                 {
-                    ["label"] = ProviderData.T("k.sign.extra"),
+                    ["label"] = ProviderData.T("skland.sign.extra"),
                     ["items"] = extraItems,
                 },
-                ["toggles"] = new JsonArray { new JsonObject { ["id"] = "auto", ["label"] = ProviderData.T("k.sign.auto") } },
-                ["actions"] = new JsonArray { new JsonObject { ["id"] = "signin", ["label"] = ProviderData.T("k.sign.now"), ["disabled"] = signedToday } },
+                ["toggles"] = new JsonArray { new JsonObject { ["id"] = "auto", ["label"] = ProviderData.T("skland.sign.auto") } },
+                ["actions"] = new JsonArray { new JsonObject { ["id"] = "signin", ["label"] = ProviderData.T("skland.sign.now"), ["disabled"] = signedToday } },
             },
         };
     }
@@ -265,7 +265,7 @@ public static partial class SklandMethods
         {
             ["state"] = new JsonObject
             {
-                ["text"] = ProviderData.T(pass ? "k.crisis.success" : "k.crisis.fail"),
+                ["text"] = ProviderData.T(pass ? "skland.crisis.success" : "skland.crisis.fail"),
                 ["tone"] = pass ? "good" : "bad",
             },
             ["subImage"] = "assets/crisis/sublogo.png",
@@ -280,14 +280,14 @@ public static partial class SklandMethods
             },
             ["total"] = new JsonObject
             {
-                ["label"] = ProviderData.T("k.crisis.indicatorTotal"),
+                ["label"] = ProviderData.T("skland.crisis.indicatorTotal"),
                 ["icon"] = "assets/crisis/indicator.svg",
-                ["badge"] = Bool(SkProp(r, "isBest")) ? ProviderData.T("k.crisis.newRecord") : "",
+                ["badge"] = Bool(SkProp(r, "isBest")) ? ProviderData.T("skland.crisis.newRecord") : "",
             },
             ["duration"] = new JsonObject
             {
                 ["value"] = Mmss(SkProp(r, "passTs")),
-                ["label"] = ProviderData.T("k.crisis.actionTime"),
+                ["label"] = ProviderData.T("skland.crisis.actionTime"),
                 ["icon"] = "assets/crisis/clock.png",
             },
             ["chars"] = chars,
@@ -303,7 +303,7 @@ public static partial class SklandMethods
         JsonElement c = HasObject(status) ? status : fallback;
         if (!HasObject(c))
         {
-            return new JsonObject { ["placeholder"] = ProviderData.T("k.crisis.noSnapshot") };
+            return new JsonObject { ["placeholder"] = ProviderData.T("skland.crisis.noSnapshot") };
         }
 
         JsonElement achv = SkProp(c, "achieve");
@@ -313,7 +313,7 @@ public static partial class SklandMethods
         JsonElement stage = SkProp(c, "stageMission");
 
         string nameFull = ProviderUtil.GetString(c, "name");
-        if (nameFull.Length == 0) nameFull = ProviderData.T("k.crisis.current");
+        if (nameFull.Length == 0) nameFull = ProviderData.T("skland.crisis.current");
         int space = nameFull.IndexOf(' ');
         string nameShort = space >= 0 ? nameFull[(space + 1)..] : nameFull;
 
@@ -330,19 +330,19 @@ public static partial class SklandMethods
             ["image"] = ProviderUtil.GetString(c, "kvImage").Length > 0 ? ProviderUtil.GetString(c, "kvImage") : ProviderUtil.GetString(c, "headerImage"),
             ["imageOverlay"] = new JsonObject
             {
-                ["label"] = ProviderData.T("k.crisis.highest"),
+                ["label"] = ProviderData.T("skland.crisis.highest"),
                 ["icon"] = overlayIcon,
                 ["value"] = Num(SkProp(c, "highest")).ToString(),
                 ["valueIcon"] = "assets/crisis/highest.svg",
             },
             ["cards"] = new JsonArray
             {
-                Chip(ProviderData.T("k.crisis.challenges"), Num(SkProp(c, "challengeCount")), "assets/crisis/chip-challenge.png"),
-                Chip(ProviderData.T("k.crisis.weekly"), $"{weeklyCount} / {weeklyTotal}", "assets/crisis/chip-weekly.png",
+                Chip(ProviderData.T("skland.crisis.challenges"), Num(SkProp(c, "challengeCount")), "assets/crisis/chip-challenge.png"),
+                Chip(ProviderData.T("skland.crisis.weekly"), $"{weeklyCount} / {weeklyTotal}", "assets/crisis/chip-weekly.png",
                     weeklyTotal > 0 && weeklyCount >= weeklyTotal),
-                Chip(ProviderData.T("k.crisis.indicator"), $"{indicatorCount} / {indicatorTotal}", "assets/crisis/chip-indicator.png",
+                Chip(ProviderData.T("skland.crisis.indicator"), $"{indicatorCount} / {indicatorTotal}", "assets/crisis/chip-indicator.png",
                     indicatorTotal > 0 && indicatorCount >= indicatorTotal),
-                Chip(ProviderData.T("k.crisis.stageM"), $"{stageCount} / {stageTotal}", "assets/crisis/chip-stage.png",
+                Chip(ProviderData.T("skland.crisis.stageTask"), $"{stageCount} / {stageTotal}", "assets/crisis/chip-stage.png",
                     stageTotal > 0 && stageCount >= stageTotal),
             },
         };
@@ -351,9 +351,9 @@ public static partial class SklandMethods
         JsonElement best = SkProp(hist, "bestRecord");
         var records = new JsonObject
         {
-            ["bestLabel"] = "// " + ProviderData.T("k.crisis.bestSec"),
-            ["historyLabel"] = "// " + ProviderData.T("k.crisis.historySec"),
-            ["empty"] = ProviderData.T("k.crisis.noHistory"),
+            ["bestLabel"] = "// " + ProviderData.T("skland.crisis.bestSec"),
+            ["historyLabel"] = "// " + ProviderData.T("skland.crisis.historySec"),
+            ["empty"] = ProviderData.T("skland.crisis.noHistory"),
         };
         if (HasObject(best)) records["best"] = CrisisRecord(best, "minute");
         var recs = new JsonArray();
@@ -365,7 +365,7 @@ public static partial class SklandMethods
 
         return new JsonObject
         {
-            ["title"] = ProviderData.T("k.crisis.title"),
+            ["title"] = ProviderData.T("skland.crisis.title"),
             ["period"] = $"{DateOf(SkProp(c, "startAtTs"))} - {DateOf(SkProp(c, "gameplayEndAtTs"))}",
             ["blocks"] = new JsonArray { block },
             ["records"] = records,
@@ -403,7 +403,7 @@ public static partial class SklandMethods
             };
             Arietta.Features.GamePacks.PackDataStore.SetText(packId, name, payload.ToJsonString());
         }
-        catch {   }
+        catch { }
     }
 
     private static JsonObject ModuleMonument(JsonElement detail)
@@ -423,43 +423,43 @@ public static partial class SklandMethods
                 if (hpass) hardDone++;
                 string stageName = ProviderUtil.GetString(normal, "name");
                 if (stageName.Length == 0) stageName = ProviderUtil.GetString(hard, "name");
-                if (stageName.Length == 0) stageName = ProviderData.T("stage");
-                string normalMark = ProviderData.T("k.mon.normal") + (npass ? " ✓" : " ✗");
-                string hardMark = ProviderData.T("k.mon.hard") + (hpass ? " ✓" : " ✗");
+                if (stageName.Length == 0) stageName = ProviderData.T("common.stage");
+                string normalMark = ProviderData.T("common.normal") + (npass ? " ✓" : " ✗");
+                string hardMark = ProviderData.T("skland.monument.hard") + (hpass ? " ✓" : " ✗");
                 rows.Add(Row(stageName, normalMark + " · " + hardMark,
                     npass && hpass ? "good" : (npass ? "" : "muted")));
             }
             string title = ProviderUtil.GetString(g, "name");
-            if (title.Length == 0) title = ProviderData.T("k.mon.series");
+            if (title.Length == 0) title = ProviderData.T("skland.monument.series");
             if (rows.Count == 0)
             {
-                rows.Add(Row(ProviderData.T("none"), ProviderData.T("k.mon.seriesNoData")));
+                rows.Add(Row(ProviderData.T("common.none"), ProviderData.T("skland.monument.seriesNoData")));
             }
             blocks.Add(new JsonObject { ["title"] = title, ["rows"] = rows });
         }
         var cards = new JsonArray
         {
-            Card(ProviderData.T("k.mon.series"), AsArray(groups).Count()),
-            Card(ProviderData.T("stage"), total),
-            Card(ProviderData.T("k.mon.normalDone"), $"{normalDone} / {total}", "", normalDone > 0 ? "good" : ""),
-            Card(ProviderData.T("k.mon.hardDone"), $"{hardDone} / {total}", "", hardDone > 0 ? "good" : "muted"),
+            Card(ProviderData.T("skland.monument.series"), AsArray(groups).Count()),
+            Card(ProviderData.T("common.stage"), total),
+            Card(ProviderData.T("skland.monument.normalDone"), $"{normalDone} / {total}", "", normalDone > 0 ? "good" : ""),
+            Card(ProviderData.T("skland.monument.hardDone"), $"{hardDone} / {total}", "", hardDone > 0 ? "good" : "muted"),
         };
         if (!AsArray(groups).Any())
         {
             blocks.Add(new JsonObject
             {
-                ["title"] = ProviderData.T("k.mon.title"),
-                ["rows"] = new JsonArray { Row(ProviderData.T("k.crisis.status"), ProviderData.T("k.mon.noGroups")) },
+                ["title"] = ProviderData.T("skland.monument.title"),
+                ["rows"] = new JsonArray { Row(ProviderData.T("skland.crisis.status"), ProviderData.T("skland.monument.noGroups")) },
             });
         }
         return new JsonObject
         {
-            ["title"] = ProviderData.T("k.mon.title"),
+            ["title"] = ProviderData.T("skland.monument.title"),
             ["icon"] = "data",
             ["h5"] = H5Monument,
             ["cards"] = cards,
             ["blocks"] = blocks,
-            ["note"] = ProviderData.T("k.mon.note"),
+            ["note"] = ProviderData.T("skland.monument.note"),
         };
     }
 
@@ -478,21 +478,21 @@ public static partial class SklandMethods
         int totalStars = AsArray(seasons).Sum(s => Num(SkProp(s, "stars")));
         var cards = new JsonArray
         {
-            Card(ProviderData.T("k.echo.seasons"), AsArray(seasons).Count()),
-            Card(ProviderData.T("k.echo.totalStars"), totalStars),
-            Card(ProviderData.T("k.echo.seasonStars"), AsArray(seasons).Any() ? Num(SkProp(AsArray(seasons).First(), "stars")) : 0),
-            Card(ProviderData.T("k.echo.achievements"), AsArray(achieves).Count()),
+            Card(ProviderData.T("skland.echoes.season"), AsArray(seasons).Count()),
+            Card(ProviderData.T("skland.echoes.totalStars"), totalStars),
+            Card(ProviderData.T("skland.echoes.seasonStars"), AsArray(seasons).Any() ? Num(SkProp(AsArray(seasons).First(), "stars")) : 0),
+            Card(ProviderData.T("skland.echoes.achievements"), AsArray(achieves).Count()),
         };
         if (IsObject(best))
         {
             string label = ProviderUtil.GetString(best, "name");
             if (label.Length == 0) label = ProviderUtil.GetString(best, "score");
             if (label.Length == 0) label = "—";
-            cards.Add(Card(ProviderData.T("k.echo.best"), label));
+            cards.Add(Card(ProviderData.T("skland.echoes.best"), label));
         }
         else if (best.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null))
         {
-            cards.Add(Card(ProviderData.T("k.echo.best"), best.GetRawText()));
+            cards.Add(Card(ProviderData.T("skland.echoes.best"), best.GetRawText()));
         }
 
         var blocks = new JsonArray();
@@ -500,9 +500,9 @@ public static partial class SklandMethods
         {
             var rows = new JsonArray
             {
-                Row(ProviderData.T("k.echo.period"), $"{EchoDateRange(SkProp(s, "startTs"))} ~ {EchoDateRange(SkProp(s, "endTs"))}"),
-                Row(ProviderData.T("k.echo.seasonStarCount"), Num(SkProp(s, "stars"))),
-                Row(ProviderData.T("k.echo.allBonus"), Bool(SkProp(s, "allPlusTasks")) ? ProviderData.T("yes") : ProviderData.T("no")),
+                Row(ProviderData.T("skland.echoes.period"), $"{EchoDateRange(SkProp(s, "startTs"))} ~ {EchoDateRange(SkProp(s, "endTs"))}"),
+                Row(ProviderData.T("skland.echoes.seasonStarCount"), Num(SkProp(s, "stars"))),
+                Row(ProviderData.T("skland.echoes.allBonus"), Bool(SkProp(s, "allPlusTasks")) ? ProviderData.T("common.yes") : ProviderData.T("common.no")),
             };
             foreach (JsonElement w in AsArray(SkProp(s, "weeks")))
             {
@@ -510,21 +510,21 @@ public static partial class SklandMethods
                 int plus = AsArray(dungeonsEl).Count(d => Bool(SkProp(d, "plusTask")));
                 int dungeonCount = AsArray(dungeonsEl).Count();
                 string weekName = ProviderUtil.GetString(w, "name");
-                if (weekName.Length == 0) weekName = ProviderData.T("k.echo.rotation");
-                rows.Add(Row(weekName, $"★ {Num(SkProp(w, "stars"))} · {ProviderData.T("k.echo.bonus", plus, dungeonCount)}",
+                if (weekName.Length == 0) weekName = ProviderData.T("skland.echoes.rotation");
+                rows.Add(Row(weekName, $"★ {Num(SkProp(w, "stars"))} · {ProviderData.T("skland.echoes.bonus", plus, dungeonCount)}",
                     Num(SkProp(w, "stars")) > 0 ? "good" : ""));
                 int shown = 0;
                 foreach (JsonElement d in AsArray(dungeonsEl))
                 {
                     if (shown++ >= 8) break;
                     string dungeonName = ProviderUtil.GetString(d, "name");
-                    if (dungeonName.Length == 0) dungeonName = ProviderData.T("stage");
-                    string value = $"★ {Num(SkProp(d, "star"))}" + (Bool(SkProp(d, "plusTask")) ? " · " + ProviderData.T("k.echo.bonusOk") : "");
+                    if (dungeonName.Length == 0) dungeonName = ProviderData.T("common.stage");
+                    string value = $"★ {Num(SkProp(d, "star"))}" + (Bool(SkProp(d, "plusTask")) ? " · " + ProviderData.T("skland.echoes.bonusOk") : "");
                     rows.Add(Row("　" + dungeonName, value));
                 }
             }
             string seasonName = ProviderUtil.GetString(s, "name");
-            if (seasonName.Length == 0) seasonName = ProviderData.T("k.echo.season");
+            if (seasonName.Length == 0) seasonName = ProviderData.T("skland.echoes.season");
             blocks.Add(new JsonObject { ["title"] = seasonName, ["rows"] = rows });
         }
         if (HasObject(activity))
@@ -539,9 +539,9 @@ public static partial class SklandMethods
             }
             if (rows.Count == 0)
             {
-                rows.Add(Row(ProviderData.T("k.crisis.status"), ProviderData.T("k.echo.activityObj")));
+                rows.Add(Row(ProviderData.T("skland.crisis.status"), ProviderData.T("skland.echoes.activityObj")));
             }
-            blocks.Add(new JsonObject { ["title"] = ProviderData.T("k.echo.activity"), ["rows"] = rows });
+            blocks.Add(new JsonObject { ["title"] = ProviderData.T("skland.echoes.activity"), ["rows"] = rows });
         }
         if (AsArray(achieves).Any())
         {
@@ -552,30 +552,30 @@ public static partial class SklandMethods
                 if (shown++ >= 20) break;
                 string label = ProviderUtil.GetString(a, "name");
                 if (label.Length == 0) label = ProviderUtil.GetString(a, "id");
-                if (label.Length == 0) label = ProviderData.T("k.echo.achievements");
+                if (label.Length == 0) label = ProviderData.T("skland.echoes.achievements");
                 string value = ProviderUtil.GetString(a, "desc");
                 if (value.Length == 0) value = ProviderUtil.GetString(a, "value");
-                if (value.Length == 0) value = ProviderData.T("k.echo.achieved");
+                if (value.Length == 0) value = ProviderData.T("skland.echoes.achieved");
                 rows.Add(Row(label, value));
             }
-            blocks.Add(new JsonObject { ["title"] = ProviderData.T("k.echo.achievements"), ["rows"] = rows });
+            blocks.Add(new JsonObject { ["title"] = ProviderData.T("skland.echoes.achievements"), ["rows"] = rows });
         }
         if (blocks.Count == 0)
         {
             blocks.Add(new JsonObject
             {
-                ["title"] = ProviderData.T("k.echo.title"),
-                ["rows"] = new JsonArray { Row(ProviderData.T("k.crisis.status"), ProviderData.T("k.echo.noSeasons")) },
+                ["title"] = ProviderData.T("skland.echoes.title"),
+                ["rows"] = new JsonArray { Row(ProviderData.T("skland.crisis.status"), ProviderData.T("skland.echoes.noSeasons")) },
             });
         }
         return new JsonObject
         {
-            ["title"] = ProviderData.T("k.echo.title"),
+            ["title"] = ProviderData.T("skland.echoes.title"),
             ["icon"] = "data",
             ["h5"] = H5Echoes,
             ["cards"] = cards,
             ["blocks"] = blocks,
-            ["note"] = ProviderData.T("k.echo.note"),
+            ["note"] = ProviderData.T("skland.echoes.note"),
         };
     }
 
@@ -610,7 +610,7 @@ public static partial class SklandMethods
 
         var account = new JsonObject
         {
-            ["name"] = ProviderUtil.GetString(accountBase, "name").Length > 0 ? ProviderUtil.GetString(accountBase, "name") : ProviderData.T("k.account.fallbackName"),
+            ["name"] = ProviderUtil.GetString(accountBase, "name").Length > 0 ? ProviderUtil.GetString(accountBase, "name") : ProviderData.T("skland.account.fallbackName"),
             ["uid"] = roleId,
             ["level"] = Num(SkProp(accountBase, "level")),
             ["worldLevel"] = Num(SkProp(accountBase, "worldLevel")),
@@ -647,7 +647,7 @@ public static partial class SklandMethods
                     JsonElement wrapped = JsonDocument.Parse(fallbackCrisis.ToJsonString()).RootElement.Clone();
                     built["crisis"] = ModuleCrisis(detail, wrapped);
                     var crisisNode = (JsonObject)built["crisis"]!;
-                    crisisNode["note"] = ProviderData.T("k.crisis.snapshotNote", ProviderUtil.GetString(snap, "takenAt"));
+                    crisisNode["note"] = ProviderData.T("skland.crisis.snapshotNote", ProviderUtil.GetString(snap, "takenAt"));
                     crisisNode["snapshot"] = true;
                 }
                 else
@@ -684,12 +684,12 @@ public static partial class SklandMethods
         string token = ProviderUtil.Param(p, "credential", "token");
         bool wip = CommunityIsWip(p);
         string[] unfinished = wip ? ["sign", "crisis", "monument", "echoes", "gamedata"] : [];
-        string wipText = ProviderData.T(wip ? "p.panel.wipGl" : "p.panel.wip");
+        string wipText = ProviderData.T(wip ? "provider.panel.wipGl" : "provider.panel.wip");
 
         var gamedata = new JsonObject
         {
             ["id"] = "gamedata",
-            ["label"] = ProviderData.T("menu.gamedata"),
+            ["label"] = ProviderData.T("menu.gameData"),
             ["icon"] = "assets/toolbox/gamedata.png",
             ["separator"] = true,
         };
@@ -703,16 +703,16 @@ public static partial class SklandMethods
             ["account"] = null,
             ["items"] = new JsonArray
             {
-                new JsonObject { ["id"] = "sign", ["label"] = ProviderData.T("k.sign.title"), ["icon"] = "assets/toolbox/daily-checkin.png" },
-                new JsonObject { ["id"] = "crisis", ["label"] = ProviderData.T("k.crisis.title"), ["icon"] = "assets/section/crisis-contract.png" },
-                new JsonObject { ["id"] = "monument", ["label"] = ProviderData.T("k.mon.title"), ["icon"] = "assets/section/monument.png" },
-                new JsonObject { ["id"] = "echoes", ["label"] = ProviderData.T("k.echo.title"), ["icon"] = "assets/section/war-echo.png" },
+                new JsonObject { ["id"] = "sign", ["label"] = ProviderData.T("skland.sign.title"), ["icon"] = "assets/toolbox/daily-checkin.png" },
+                new JsonObject { ["id"] = "crisis", ["label"] = ProviderData.T("skland.crisis.title"), ["icon"] = "assets/section/crisis-contract.png" },
+                new JsonObject { ["id"] = "monument", ["label"] = ProviderData.T("skland.monument.title"), ["icon"] = "assets/section/monument.png" },
+                new JsonObject { ["id"] = "echoes", ["label"] = ProviderData.T("skland.echoes.title"), ["icon"] = "assets/section/war-echo.png" },
                 gamedata,
             },
             ["credential"] = new JsonObject
             {
-                ["label"] = ProviderData.T("p.cred.label"),
-                ["help"] = ProviderData.T("p.cred.help"),
+                ["label"] = ProviderData.T("provider.credential.label"),
+                ["help"] = ProviderData.T("provider.credential.help"),
                 ["required"] = true,
             },
             ["accountSwitcher"] = new JsonObject { ["enabled"] = !wip },
@@ -722,9 +722,10 @@ public static partial class SklandMethods
         if (wip) return model;
         if (token.Length == 0)
         {
-            string noCred = ProviderData.T("p.err.modelNoCred");
+            string noCred = ProviderData.T("common.error.noCredential");
             model["error"] = noCred;
-            ((JsonObject)model["panels"]!)["crisis"] = new JsonObject { ["placeholder"] = noCred };
+
+            ((JsonObject)model["panels"]!)["crisis"] = new JsonObject { ["placeholder"] = "NO INFO" };
             return model;
         }
 
@@ -736,7 +737,13 @@ public static partial class SklandMethods
         catch (SklandClient.SklandException ex)
         {
             model["error"] = ex.Message;
-            ((JsonObject)model["panels"]!)["crisis"] = new JsonObject { ["placeholder"] = ex.Message };
+
+            model["toast"] = new JsonObject
+            {
+                ["message"] = ex.Message,
+                ["severity"] = "warning",
+            };
+            ((JsonObject)model["panels"]!)["crisis"] = new JsonObject { ["placeholder"] = "NO INFO" };
             return model;
         }
 
@@ -759,7 +766,7 @@ public static partial class SklandMethods
             {
                 panel["links"] = new JsonArray
                 {
-                    new JsonObject { ["label"] = ProviderData.T("p.panel.openH5"), ["url"] = h5 },
+                    new JsonObject { ["label"] = ProviderData.T("provider.panel.openH5"), ["url"] = h5 },
                 };
             }
             resultPanels["sign"] = panel;
@@ -769,8 +776,8 @@ public static partial class SklandMethods
             resultPanels["crisis"] = crisis.DeepClone();
         }
 
-        resultPanels["monument"] = new JsonObject { ["title"] = ProviderData.T("k.mon.title") };
-        resultPanels["echoes"] = new JsonObject { ["title"] = ProviderData.T("k.echo.title") };
+        resultPanels["monument"] = new JsonObject { ["title"] = ProviderData.T("skland.monument.title") };
+        resultPanels["echoes"] = new JsonObject { ["title"] = ProviderData.T("skland.echoes.title") };
         foreach (string mid in unfinished) resultPanels[mid] = new JsonObject { ["placeholder"] = wipText };
         model["panels"] = resultPanels;
         return model;
@@ -779,8 +786,8 @@ public static partial class SklandMethods
     public static async Task<JsonObject> CrisisData(JsonObject p, CancellationToken ct)
     {
         string token = ProviderUtil.Param(p, "credential", "token");
-        if (token.Length == 0) return new JsonObject { ["error"] = ProviderData.T("p.err.modelNoCred") };
-        if (CommunityIsWip(p)) return new JsonObject { ["error"] = ProviderData.T("p.panel.wipGl") };
+        if (token.Length == 0) return new JsonObject { ["error"] = ProviderData.T("common.error.noCredential") };
+        if (CommunityIsWip(p)) return new JsonObject { ["error"] = ProviderData.T("provider.panel.wipGl") };
 
         JsonObject ov;
         try
@@ -795,7 +802,7 @@ public static partial class SklandMethods
         JsonElement crisis = JsonDocument.Parse(ov["crisis"]!.ToJsonString()).RootElement.Clone();
         if (!HasObject(SkProp(SkProp(crisis, "crisisContract"), "status")))
         {
-            return new JsonObject { ["error"] = ProviderData.T("k.crisis.noSnapshot") };
+            return new JsonObject { ["error"] = ProviderData.T("skland.crisis.noSnapshot") };
         }
         string note = "";
         if (ov["modules"] is JsonObject modules && modules["crisis"] is JsonObject crisisPanel)
@@ -811,21 +818,21 @@ public static partial class SklandMethods
             ["snapshotNote"] = note,
             ["strings"] = new JsonObject
             {
-                ["success"] = ProviderData.T("k.crisis.success"),
-                ["fail"] = ProviderData.T("k.crisis.fail"),
-                ["indicatorTotal"] = ProviderData.T("k.crisis.indicatorTotal"),
-                ["newRecord"] = ProviderData.T("k.crisis.newRecord"),
-                ["actionTime"] = ProviderData.T("k.crisis.actionTime"),
-                ["bestSec"] = "// " + ProviderData.T("k.crisis.bestSec"),
-                ["historySec"] = "// " + ProviderData.T("k.crisis.historySec"),
-                ["noHistory"] = ProviderData.T("k.crisis.noHistory"),
-                ["highest"] = ProviderData.T("k.crisis.highest"),
-                ["hoursAgo"] = ProviderData.T("k.crisis.hoursAgo"),
-                ["daysAgo"] = ProviderData.T("k.crisis.daysAgo"),
-                ["challenges"] = ProviderData.T("k.crisis.challenges"),
-                ["weekly"] = ProviderData.T("k.crisis.weekly"),
-                ["indicator"] = ProviderData.T("k.crisis.indicator"),
-                ["stage"] = ProviderData.T("k.crisis.stageM"),
+                ["success"] = ProviderData.T("skland.crisis.success"),
+                ["fail"] = ProviderData.T("skland.crisis.fail"),
+                ["indicatorTotal"] = ProviderData.T("skland.crisis.indicatorTotal"),
+                ["newRecord"] = ProviderData.T("skland.crisis.newRecord"),
+                ["actionTime"] = ProviderData.T("skland.crisis.actionTime"),
+                ["bestSec"] = "// " + ProviderData.T("skland.crisis.bestSec"),
+                ["historySec"] = "// " + ProviderData.T("skland.crisis.historySec"),
+                ["noHistory"] = ProviderData.T("skland.crisis.noHistory"),
+                ["highest"] = ProviderData.T("skland.crisis.highest"),
+                ["hoursAgo"] = ProviderData.T("skland.crisis.hoursAgo"),
+                ["daysAgo"] = ProviderData.T("skland.crisis.daysAgo"),
+                ["challenges"] = ProviderData.T("skland.crisis.challenges"),
+                ["weekly"] = ProviderData.T("skland.crisis.weekly"),
+                ["indicator"] = ProviderData.T("skland.crisis.indicator"),
+                ["common.stage"] = ProviderData.T("skland.crisis.stageTask"),
             },
         };
     }

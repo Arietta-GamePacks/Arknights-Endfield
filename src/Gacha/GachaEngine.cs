@@ -356,7 +356,7 @@ internal static class GachaCalc
                 };
                 if (pull.IsFree)
                 {
-                    row["mark"] = GachaData.T("g.mark.free");
+                    row["mark"] = GachaData.T("gacha.mark.free");
                     row["markColor"] = GachaData.FreeMarkColor;
                 }
                 if (resetHi)
@@ -459,14 +459,14 @@ internal static class GachaCalc
 
         var cards = new JsonArray
         {
-            Card(GachaData.T("g.card.total"), pulls.Count.ToString(CultureInfo.InvariantCulture),
-                GachaData.T("g.card.totalHint", paid, free)),
+            Card(GachaData.T("gacha.card.total"), pulls.Count.ToString(CultureInfo.InvariantCulture),
+                GachaData.T("gacha.card.totalHint", paid, free)),
             Card("6★", counts[6].ToString(CultureInfo.InvariantCulture),
-                counts[6] > 0 ? GachaData.T("g.card.sixAvg", AvgSix(pulls)) : GachaData.T("g.card.noSix")),
-            Card(GachaData.T("g.card.pityNow"), small.ToString(CultureInfo.InvariantCulture),
-                GachaData.T("g.card.pityHint", smallMax, Math.Max(0, smallMax - small))),
-            Card(GachaData.T("g.card.upOff"), $"{upCount} / {off}",
-                up is null ? GachaData.T("g.card.upOffNoList") : GachaData.T("g.card.upOffByList"),
+                counts[6] > 0 ? GachaData.T("gacha.card.sixAvg", AvgSix(pulls)) : GachaData.T("gacha.card.noSix")),
+            Card(GachaData.T("gacha.card.pityNow"), small.ToString(CultureInfo.InvariantCulture),
+                GachaData.T("gacha.card.pityHint", smallMax, Math.Max(0, smallMax - small))),
+            Card(GachaData.T("gacha.card.upOff"), $"{upCount} / {off}",
+                up is null ? GachaData.T("gacha.card.upOffNoList") : GachaData.T("gacha.card.upOffByList"),
                 up is null ? "muted" : ""),
         };
 
@@ -479,28 +479,28 @@ internal static class GachaCalc
             if (official is not null && !gotUp)
             {
                 big = Math.Min(Math.Max(official.Value, sinceUp), bigPityMax.Value);
-                hint = GachaData.T("g.card.officialHint");
+                hint = GachaData.T("gacha.card.officialHint");
             }
             else
             {
                 big = sinceUp;
-                hint = GachaData.T("g.card.sinceUpHint");
+                hint = GachaData.T("gacha.card.sinceUpHint");
             }
-            cards.Add(Card(GachaData.T("g.chrome.big"), $"{big}/{bigPityMax.Value}", hint, gotUp ? "good" : ""));
+            cards.Add(Card(GachaData.T("gacha.chrome.big"), $"{big}/{bigPityMax.Value}", hint, gotUp ? "good" : ""));
         }
 
         if (isWeapon)
         {
             int ten = TenPullCount(pulls);
-            cards.Add(Card(GachaData.T("g.card.arsenalCost"),
+            cards.Add(Card(GachaData.T("gacha.card.arsenalCost"),
                 (ten * GachaData.ArsenalTenPullCost).ToString("N0", CultureInfo.InvariantCulture),
-                GachaData.T("g.card.arsenalCostHint", ten, GachaData.ArsenalTenPullCost)));
+                GachaData.T("gacha.card.arsenalCostHint", ten, GachaData.ArsenalTenPullCost)));
         }
         else
         {
-            cards.Add(Card(GachaData.T("g.card.arsenalEarn"),
+            cards.Add(Card(GachaData.T("gacha.card.arsenalEarn"),
                 ArsenalEarned(pulls).ToString("N0", CultureInfo.InvariantCulture),
-                GachaData.T("g.card.arsenalEarnHint")));
+                GachaData.T("gacha.card.arsenalEarnHint")));
         }
 
         bool mergeByName = !isWeapon && gid == "rerun";
@@ -528,8 +528,8 @@ internal static class GachaCalc
             poolRows.Add(new JsonObject
             {
                 ["label"] = display,
-                ["value"] = GachaData.T("g.pool.count", items.Count),
-                ["hint"] = GachaData.T("g.pool.hint", six, PityFromEnd(items, cap: smallMax)),
+                ["value"] = GachaData.T("gacha.pool.count", items.Count),
+                ["hint"] = GachaData.T("gacha.pool.hint", six, PityFromEnd(items, cap: smallMax)),
                 ["current"] = key == latestKey,
             });
         }
@@ -564,7 +564,7 @@ internal static class GachaCalc
             if (pulls.Count == 0) continue;
             int? big = kind is "special" or "rerun" ? GachaData.BigPityChar : null;
             charGroups.Add(Group(pulls, kind, GachaData.T(GachaData.CharLabels[kind]),
-                big is not null ? GachaData.T("g.badge.big", GachaData.BigPityChar) : GachaData.T("g.badge.small", GachaData.SmallPityChar),
+                big is not null ? GachaData.T("gacha.badge.big", GachaData.BigPityChar) : GachaData.T("gacha.badge.small", GachaData.SmallPityChar),
                 poolInfo, rerunCounts, false,
                 kind is "special" or "rerun" ? "char" : null, big));
         }
@@ -572,7 +572,7 @@ internal static class GachaCalc
         var other = charRows.Where(r => !known.Contains(r.Kind)).ToList();
         if (other.Count > 0)
         {
-            charGroups.Add(Group(other, "other-char", GachaData.T("g.group.otherChar"), "", poolInfo, rerunCounts, false));
+            charGroups.Add(Group(other, "other-char", GachaData.T("gacha.group.otherChar"), "", poolInfo, rerunCounts, false));
         }
 
         var weaponGroups = new List<JsonObject>();
@@ -611,33 +611,33 @@ internal static class GachaCalc
 
         var cards = new JsonArray
         {
-            Card(GachaData.T("g.card.all"), rows.Count.ToString(CultureInfo.InvariantCulture),
-                GachaData.T("g.card.allHint", charRows.Count, weaponRows.Count)),
+            Card(GachaData.T("gacha.card.all"), rows.Count.ToString(CultureInfo.InvariantCulture),
+                GachaData.T("gacha.card.allHint", charRows.Count, weaponRows.Count)),
             Card("6★", allCounts[6].ToString(CultureInfo.InvariantCulture),
-                GachaData.T("g.card.allHint", charCounts[6], weaponCounts[6]), "good"),
-            Card(GachaData.T("g.card.avgSix"), sixAvg, GachaData.T("g.card.avgSixHint")),
-            Card("5★ / 4★", $"{allCounts[5]} / {allCounts[4]}", GachaData.T("g.card.rareHint")),
-            Card(GachaData.T("g.card.arsenalNet"),
+                GachaData.T("gacha.card.allHint", charCounts[6], weaponCounts[6]), "good"),
+            Card(GachaData.T("gacha.card.avgSix"), sixAvg, GachaData.T("gacha.card.avgSixHint")),
+            Card("5★ / 4★", $"{allCounts[5]} / {allCounts[4]}", GachaData.T("gacha.card.rareHint")),
+            Card(GachaData.T("gacha.card.arsenalNet"),
                 (earned - consumed).ToString("N0", CultureInfo.InvariantCulture),
-                GachaData.T("g.card.arsenalNetHint",
+                GachaData.T("gacha.card.arsenalNetHint",
                     earned.ToString("N0", CultureInfo.InvariantCulture),
                     consumed.ToString("N0", CultureInfo.InvariantCulture))),
-            Card(GachaData.T("g.card.pools"),
+            Card(GachaData.T("gacha.card.pools"),
                 (weaponBuckets.Count + charRows.Where(p => p.Pool.Length > 0).Select(p => p.Pool).Distinct().Count())
                 .ToString(CultureInfo.InvariantCulture),
-                GachaData.T("g.card.poolsHint"), "muted"),
+                GachaData.T("gacha.card.poolsHint"), "muted"),
         };
 
         var notes = new JsonArray
         {
-            GachaData.T("g.note.free"),
-            GachaData.T("g.note.charPity"),
-            GachaData.T("g.note.arsenal"),
-            GachaData.T("g.note.upList"),
+            GachaData.T("gacha.note.free"),
+            GachaData.T("gacha.note.charPity"),
+            GachaData.T("gacha.note.arsenal"),
+            GachaData.T("gacha.note.upList"),
         };
         if (source == "demo")
         {
-            var withDemo = new JsonArray { GachaData.T("g.note.demo") };
+            var withDemo = new JsonArray { GachaData.T("gacha.note.demo") };
             foreach (var note in notes) withDemo.Add(note?.DeepClone());
             notes = withDemo;
         }
@@ -653,7 +653,7 @@ internal static class GachaCalc
             ["cards"] = cards,
             ["tabs"] = new JsonArray
             {
-                new JsonObject { ["id"] = "char", ["label"] = GachaData.T("g.tab.char"), ["groups"] = GArray(charGroups) },
+                new JsonObject { ["id"] = "char", ["label"] = GachaData.T("gacha.tab.char"), ["groups"] = GArray(charGroups) },
                 new JsonObject { ["id"] = "weapon", ["label"] = GachaData.T("pool.arsenal"), ["groups"] = GArray(weaponGroups) },
             },
             ["notes"] = notes,
@@ -963,23 +963,23 @@ internal static class GachaCalc
         for (int i = 1; i <= 20; i++)
         {
             int rarity = i is 1 or 5 or 18 ? 6 : i % 7 == 0 ? 5 : 4;
-            string name = i == 5 ? GachaData.T("g.demo.up") : i == 18 ? GachaData.T("g.demo.six") : GachaData.T("g.demo.char", i);
+            string name = i == 5 ? GachaData.T("gacha.demo.up") : i == 18 ? GachaData.T("gacha.demo.six") : GachaData.T("gacha.demo.char", i);
             string item = i == 5 ? "chr_up" : i == 18 ? "chr_off" : $"chr_{i}";
-            Add("special_pool_1", special, i, rarity, name, item, free: i == 1, poolName: GachaData.T("g.demo.poolSpecial"));
+            Add("special_pool_1", special, i, rarity, name, item, free: i == 1, poolName: GachaData.T("gacha.demo.poolSpecial"));
         }
         for (int i = 21; i <= 30; i++)
         {
-            Add("rerun_chr_1", rerun, i, 4, GachaData.T("g.demo.char", i), $"chr_{i}", free: i == 25, poolName: GachaData.T("g.demo.poolRerun"));
+            Add("rerun_chr_1", rerun, i, 4, GachaData.T("gacha.demo.char", i), $"chr_{i}", free: i == 25, poolName: GachaData.T("gacha.demo.poolRerun"));
         }
         for (int i = 31; i <= 35; i++)
         {
-            Add("beginner", beginner, i, i == 35 ? 6 : 4, GachaData.T("g.demo.item", i), $"chr_{i}", poolName: GachaData.T("pool.beginner"));
+            Add("beginner", beginner, i, i == 35 ? 6 : 4, GachaData.T("gacha.demo.item", i), $"chr_{i}", poolName: GachaData.T("pool.beginner"));
         }
         for (int i = 41; i <= 52; i++)
         {
             Add("weaponbox_1_0_1", "special", i, i == 50 ? 6 : 5,
-                i == 50 ? GachaData.T("g.demo.wpnUp") : GachaData.T("g.demo.weapon", i), i == 50 ? "wpn_up" : $"wpn_{i}",
-                weapon: true, poolName: GachaData.T("g.demo.poolWeapon"), timestamp: "2026-11-05T12:00:00+08:00");
+                i == 50 ? GachaData.T("gacha.demo.wpnUp") : GachaData.T("gacha.demo.weapon", i), i == 50 ? "wpn_up" : $"wpn_{i}",
+                weapon: true, poolName: GachaData.T("gacha.demo.poolWeapon"), timestamp: "2026-11-05T12:00:00+08:00");
         }
 
         return new JsonObject
@@ -1162,7 +1162,7 @@ public static partial class GachaMethods
             if (code != 0)
             {
                 throw new InvalidOperationException(
-                    GachaData.T("p.err.codeMsg", code, ElemText(response, "msg")));
+                    GachaData.T("provider.error.codeMsg", code, ElemText(response, "msg")));
             }
             if (!response.TryGetProperty("data", out var data)) break;
             if (!data.TryGetProperty("list", out var items) || items.ValueKind != JsonValueKind.Array) break;
@@ -1700,7 +1700,9 @@ public static partial class GachaMethods
         {
             charPools = MergePools(cached["char"] as JsonObject, charPools);
             weaponPools = MergePools(cached["weapon"] as JsonObject, weaponPools);
-            if (weaponMeta.Count == 0) weaponMeta = cached["weapon_meta"] as JsonObject ?? new JsonObject();
+
+            if (weaponMeta.Count == 0)
+                weaponMeta = (cached["weapon_meta"] as JsonObject)?.DeepClone() as JsonObject ?? new JsonObject();
         }
 
         var document = BuildUgf(credential, charPools, weaponPools, weaponMeta, lang);
@@ -1717,7 +1719,7 @@ public static partial class GachaMethods
             }
         }
         string withPoolInfo = p["with_pool_info"] is JsonNode node ? GText(node).Trim().ToLowerInvariant() : "true";
-        bool wantPoolInfo = withPoolInfo is not ("false" or "0" or "no");
+        bool wantPoolInfo = withPoolInfo is not ("false" or "0" or "common.no");
         var poolInfo = wantPoolInfo
             ? await FetchPoolInfo(serverId, host, poolIds, ct).ConfigureAwait(false)
             : new JsonObject();
@@ -1765,7 +1767,7 @@ public static partial class GachaMethods
     {
         if (p["ugf"] is not JsonObject ugf || ugf["accounts"] is not JsonArray accounts || accounts.Count == 0)
         {
-            throw new InvalidOperationException(GachaData.T("p.err.noStats"));
+            throw new InvalidOperationException(GachaData.T("provider.error.noStats"));
         }
         string source = ProviderUtil.Param(p, "source");
         var model = GachaCalc.Analyze(ugf, p["pool_info"] as JsonObject, p["rerun_counts"] as JsonObject,
@@ -1782,9 +1784,9 @@ public static partial class GachaMethods
             ["log"] = true,
             ["paste"] = new JsonObject
             {
-                ["label"] = ProviderData.T("p.gacha.pasteLabel"),
-                ["help"] = ProviderData.T("p.gacha.pasteHelp"),
-                ["placeholder"] = ProviderData.T("p.gacha.pastePlaceholder"),
+                ["label"] = ProviderData.T("provider.gacha.pasteLabel"),
+                ["help"] = ProviderData.T("provider.gacha.pasteHelp"),
+                ["placeholder"] = ProviderData.T("provider.gacha.pastePlaceholder"),
             },
         };
     }
@@ -1872,7 +1874,7 @@ public static partial class GachaMethods
         if (credential.Length == 0 && u8.Length == 0)
         {
             string demo = ProviderUtil.Param(p, "demo").ToLowerInvariant();
-            if (demo is "1" or "true" or "yes")
+            if (demo is "1" or "true" or "common.yes")
             {
                 var model = await GachaCalc.WinUiModelAsync(GachaCalc.DemoUgf(), GachaCalc.DemoPoolInfo(),
                     true, "10000001", null, lang, null, null, ct).ConfigureAwait(false);
@@ -1900,7 +1902,7 @@ public static partial class GachaMethods
             {
                 if (name != "u8_token") withoutU8[name] = value?.DeepClone();
             }
-            channels.Add(("community", ProviderData.T("p.channel.community"), withoutU8));
+            channels.Add(("community", ProviderData.T("provider.channel.community"), withoutU8));
         }
         if (u8.Length > 0)
         {
@@ -1908,12 +1910,13 @@ public static partial class GachaMethods
             foreach (var (name, value) in p) logParams[name] = value?.DeepClone();
             logParams["credential"] = "";
             logParams["token"] = "";
-            channels.Add(("log", ProviderData.T("p.channel.log"), logParams));
+            channels.Add(("log", ProviderData.T("provider.channel.log"), logParams));
         }
 
         JsonObject? fetched = null;
         string source = "";
-        var reasons = new List<string>();
+
+        var failures = new List<(string Category, string Text)>();
         foreach (var (key, label, channelParams) in channels)
         {
             JsonObject data;
@@ -1921,9 +1924,17 @@ public static partial class GachaMethods
             {
                 data = (JsonObject)await Fetch(channelParams, ct).ConfigureAwait(false);
             }
+            catch (ProviderFailure ex)
+            {
+                failures.Add((ex.Category, ProviderData.T("provider.reasonItem", label, ex.UserMessage)));
+                continue;
+            }
             catch (Exception ex)
             {
-                reasons.Add(ProviderData.T("p.reasonItem", label, ex.Message));
+
+                string text = $"{ex.GetType().Name}: {ex.Message}";
+                failures.Add((ProviderFailure.Internal,
+                    ProviderData.T("provider.reasonItem", label, text)));
                 continue;
             }
             bool hasRecords = data["ugf"] is JsonObject ugf && RecordCount(ugf) > 0;
@@ -1937,8 +1948,17 @@ public static partial class GachaMethods
 
         if (fetched is null)
         {
-            throw new InvalidOperationException(
-                ProviderData.T("p.err.bothChannels", string.Join(ProviderData.T("p.joiner"), reasons)));
+
+            string detail = string.Join(ProviderData.T("provider.joiner"), failures.Select(f => f.Text));
+            var only = failures.Select(f => f.Category).Distinct(StringComparer.Ordinal).ToList();
+            if (only.Count == 1)
+            {
+                string message = only[0] == ProviderFailure.Internal
+                    ? ProviderData.T("provider.error.channelInternal", detail)
+                    : detail;
+                throw new ProviderFailure(only[0], message);
+            }
+            throw new ProviderFailure(ProviderFailure.Data, detail);
         }
         return await PayloadAsync(fetched, source, channels.Count, true).ConfigureAwait(false);
     }
@@ -1947,7 +1967,7 @@ public static partial class GachaMethods
     {
         string packId = ProviderUtil.Param(p, "pack_id");
         var cache = LoadCache(packId, CacheKey(p)) ?? LoadOnlyCache(packId);
-        if (cache is null) throw new InvalidOperationException(GachaData.T("p.err.gachaExportEmpty"));
+        if (cache is null) throw new InvalidOperationException(GachaData.T("provider.error.gachaExportEmpty"));
         var credential = CacheCredential(cache);
         var ugf = BuildUgf(credential, cache["char"] as JsonObject, cache["weapon"] as JsonObject,
             cache["weapon_meta"] as JsonObject, FetchLang(p));
@@ -2033,7 +2053,7 @@ public static partial class GachaMethods
     {
         string packId = ProviderUtil.Param(p, "pack_id");
         string key = CacheKey(p);
-        if (key.Length == 0) throw new InvalidOperationException(GachaData.T("p.err.gachaNoKey"));
+        if (key.Length == 0) throw new InvalidOperationException(GachaData.T("provider.error.gachaNoKey"));
 
         JsonNode? raw = p["ugf"];
         if (raw is JsonValue value && value.GetValueKind() == JsonValueKind.String)
@@ -2044,7 +2064,7 @@ public static partial class GachaMethods
             }
             catch
             {
-                throw new InvalidOperationException(GachaData.T("p.err.gachaImportBad"));
+                throw new InvalidOperationException(GachaData.T("provider.error.gachaImportBad"));
             }
         }
         var doc = raw as JsonObject;
@@ -2052,14 +2072,14 @@ public static partial class GachaMethods
             ? accounts.OfType<JsonObject>().FirstOrDefault() : null;
         var records = account?["records"] is JsonArray rawRecords
             ? rawRecords.OfType<JsonObject>().ToList() : new List<JsonObject>();
-        if (records.Count == 0) throw new InvalidOperationException(GachaData.T("p.err.gachaImportEmpty"));
+        if (records.Count == 0) throw new InvalidOperationException(GachaData.T("provider.error.gachaImportEmpty"));
 
         string uid = GText(account?["uid"]).Trim();
         var cache = LoadCache(packId, key) ?? new JsonObject();
         string cacheUid = GText(cache["uid"]);
         if (cacheUid.Length > 0 && uid.Length > 0 && cacheUid != uid)
         {
-            throw new InvalidOperationException(GachaData.T("p.err.gachaUidMismatch", uid, cacheUid));
+            throw new InvalidOperationException(GachaData.T("provider.error.gachaUidMismatch", uid, cacheUid));
         }
 
         var (charPools, weaponPools, weaponMeta) = UgfToPools(records);
@@ -2093,7 +2113,7 @@ public static partial class GachaMethods
         {
             ["added"] = added,
             ["records"] = total,
-            ["message"] = GachaData.T("p.ok.gachaImport", added, total),
+            ["message"] = GachaData.T("provider.ok.gachaImport", added, total),
         });
     }
 }

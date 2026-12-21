@@ -29,6 +29,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
     private StackPanel Stack_Actions = null!, Stack_Title = null!, Stack_Content = null!, Stack_Root = null!;
     private TextBlock TextBlock_Title = null!, TextBlock_Period = null!, TextBlock_Placeholder = null!;
     private bool _initialized;
+    private static ILogger Log => Arietta.AppConfig.GetLogger("PluginHost");
 
     public PackSectionPage()
     {
@@ -126,8 +127,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
 
         if (!string.IsNullOrWhiteSpace(error))
         {
-            InfoBar_Section.Message = error;
-            InfoBar_Section.IsOpen = true;
+            ShowToastOnce(error);
         }
 
         if (panel is JsonElement { ValueKind: JsonValueKind.Object } placeholderPanel
@@ -147,7 +147,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
             Stack_Title.Visibility = Visibility.Collapsed;
             if (string.IsNullOrWhiteSpace(error))
             {
-                InfoBar_Section.Message = ProviderData.T("p.page.noPanelData");
+                InfoBar_Section.Message = ProviderData.T("provider.page.noPanelData");
                 InfoBar_Section.IsOpen = true;
             }
             return;
@@ -225,6 +225,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
             });
         }
     }
+
 
     private static bool CardsExist(JsonElement array)
     {
@@ -678,6 +679,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         return stack;
     }
 
+
     private static UIElement SectionHead(string text) => new TextBlock
     {
         Text = text,
@@ -1038,7 +1040,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
                 Children =
                 {
                     new FontIcon { FontSize = 14, Glyph = "\uE72C" },
-                    new TextBlock { Text = ProviderData.T("p.page.refresh"), VerticalAlignment = VerticalAlignment.Center },
+                    new TextBlock { Text = ProviderData.T("provider.page.refresh"), VerticalAlignment = VerticalAlignment.Center },
                 },
             },
         };
@@ -1074,12 +1076,13 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         return stack;
     }
 
+
     private async Task RunActionAsync(string actionId, string label)
     {
         GamePack? pack = Pack;
         if (pack is null)
         {
-            ShowInfo(InfoBarSeverity.Warning, ProviderData.T("p.page.noPack"));
+            ShowInfo(InfoBarSeverity.Warning, ProviderData.T("provider.page.noPack"));
             return;
         }
         try
@@ -1115,7 +1118,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
                 message = msgEl.GetString() ?? "";
             }
             ShowInfo(ok ? InfoBarSeverity.Success : InfoBarSeverity.Error,
-                string.IsNullOrWhiteSpace(message) ? (ok ? ProviderData.T("p.page.actionOk", label) : ProviderData.T("p.page.actionFail", label)) : message);
+                string.IsNullOrWhiteSpace(message) ? (ok ? ProviderData.T("provider.page.actionOk", label) : ProviderData.T("provider.page.actionFail", label)) : message);
             if (ok)
             {
                 await RefreshAsync();
@@ -1124,9 +1127,10 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         catch (Exception ex)
         {
             AppConfig.GetLogger("GamePack").LogWarning(ex, "Pack community action failed");
-            ShowInfo(InfoBarSeverity.Error, ProviderData.T("p.page.actionFailEx", label, ex.Message));
+            ShowInfo(InfoBarSeverity.Error, ProviderData.T("provider.page.actionFailEx", label, ex.Message));
         }
     }
+
 
     private void ShowInfo(InfoBarSeverity severity, string message)
     {
@@ -1134,6 +1138,18 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         InfoBar_Section.Title = "";
         InfoBar_Section.Message = message;
         InfoBar_Section.IsOpen = true;
+    }
+
+    private static void ShowToastOnce(string message)
+    {
+        try
+        {
+            PluginHostServices.Toast?.Show("warning", null, message, 5000);
+        }
+        catch (Exception ex)
+        {
+            Log.LogWarning(ex, "Pack toast failed (non-fatal)");
+        }
     }
 
     private UIElement BuildSignCard(string title, JsonElement header, JsonElement calendar)
@@ -1332,10 +1348,13 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         };
     }
 
+
     private const string TogglePrefix = "GamePack_CommunityToggle_";
+
 
     private static string ToggleKey(string packId, string toggleId)
         => TogglePrefix + PackCredentialStore.Sanitize(packId) + "_" + toggleId;
+
 
     private bool IsToggleOn(string toggleId)
     {
@@ -1347,6 +1366,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
 
         return AppConfig.GetConfig(ToggleKey(pack.Id, toggleId)) != "0";
     }
+
 
     private void SaveToggle(string toggleId, bool on)
     {
@@ -1380,7 +1400,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
             var stack = new StackPanel { Spacing = 3 };
             stack.Children.Add(new TextBlock
             {
-                Text = number > 0 ? ProviderData.T("p.page.dayN", number) : "",
+                Text = number > 0 ? ProviderData.T("provider.page.dayN", number) : "",
                 FontSize = 10,
                 TextAlignment = TextAlignment.Center,
                 Foreground = available ? ThemeBrush("AccentFillColorDefaultBrush")
@@ -1510,6 +1530,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         return stack;
     }
 
+
     private static Border BuildCardBorder(UIElement child) => new()
     {
         Padding = new Thickness(12, 10, 12, 10),
@@ -1526,8 +1547,10 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
             + $"<ItemsWrapGrid Orientation='Horizontal' ItemWidth='{width}' ItemHeight='{height}'/>"
             + "</ItemsPanelTemplate>");
 
+
     private static Brush ThemeBrush(string key)
         => (Brush)Application.Current.Resources[key];
+
 
     private Brush ToneBrush(string tone) => tone switch
     {
@@ -1553,6 +1576,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         }
     }
 
+
     private static Brush HexBrush(string hex)
     {
         byte r = 0, g = 0, b = 0;
@@ -1565,6 +1589,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
         return new SolidColorBrush(Color.FromArgb(255, r, g, b));
     }
 
+
     private static bool TryGetString(JsonElement obj, string name, out string value)
     {
         value = "";
@@ -1573,6 +1598,7 @@ public sealed class PackSectionPage : Page, IPluginPageInitialize, IPluginPanelC
             && el.ValueKind == JsonValueKind.String
             && (value = el.GetString() ?? "").Length >= 0;
     }
+
 
     private static bool TryGetInt(JsonElement obj, string name, out int value)
     {

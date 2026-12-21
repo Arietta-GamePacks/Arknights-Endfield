@@ -61,11 +61,11 @@ internal static class GachaData
     {
         "up" => ("up!", ""),
         "former_up" => ("up!", FormerUpColor),
-        "free" => (TIn(lang, "g.mark.free"), FreeMarkColor),
+        "free" => (TIn(lang, "gacha.mark.free"), FreeMarkColor),
         _ => ("", ""),
     };
 
-    internal static string TagText(string tagKey, string? lang) => TIn(lang, $"g.tag.{tagKey}");
+    internal static string TagText(string tagKey, string? lang) => TIn(lang, $"gacha.tag.{tagKey}");
 
     internal static string T(string sid, params object[] args) => TIn(null, sid, args);
 
@@ -99,15 +99,15 @@ internal static class GachaData
         string tag = ContentTag(lang);
         return new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["r_avg"] = TIn(tag, "g.chrome.r_avg"),
-            ["r6"] = TIn(tag, "g.chrome.r6"),
-            ["r5"] = TIn(tag, "g.chrome.r5"),
-            ["r4"] = TIn(tag, "g.chrome.r4"),
-            ["pity"] = TIn(tag, "g.chrome.pity"),
-            ["count"] = TIn(tag, "g.chrome.count"),
-            ["big"] = TIn(tag, "g.chrome.big"),
-            ["demo"] = TIn(tag, "g.chrome.demo"),
-            ["demo_sub"] = TIn(tag, "g.chrome.demoSub"),
+            ["r_avg"] = TIn(tag, "gacha.chrome.r_avg"),
+            ["r6"] = TIn(tag, "gacha.chrome.r6"),
+            ["r5"] = TIn(tag, "gacha.chrome.r5"),
+            ["r4"] = TIn(tag, "gacha.chrome.r4"),
+            ["pity"] = TIn(tag, "gacha.chrome.pity"),
+            ["count"] = TIn(tag, "gacha.chrome.count"),
+            ["big"] = TIn(tag, "gacha.chrome.big"),
+            ["demo"] = TIn(tag, "gacha.chrome.demo"),
+            ["demo_sub"] = TIn(tag, "gacha.chrome.demoSub"),
         };
     }
 
@@ -116,8 +116,8 @@ internal static class GachaData
         string tag = ContentTag(lang);
         return new Dictionary<string, string>(StringComparer.Ordinal)
         {
-            ["needs_sync"] = TIn(tag, "g.hint.needsSync"),
-            ["auth"] = TIn(tag, "g.hint.auth"),
+            ["needs_sync"] = TIn(tag, "gacha.hint.needsSync"),
+            ["auth"] = TIn(tag, "gacha.hint.auth"),
         };
     }
 

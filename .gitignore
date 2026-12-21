@@ -1,7 +1,2 @@
-__pycache__/
-.workbuddy-ai/
-.zcode/
-build-out/
-*.pdb
-.keys/
-.tmp-*.py
+commit.bat
+commit.ps1

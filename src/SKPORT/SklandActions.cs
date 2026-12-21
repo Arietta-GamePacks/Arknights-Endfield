@@ -51,7 +51,7 @@ public static class SklandActions
                     string phone = ProviderUtil.Param(p, "phone"), code = ProviderUtil.Param(p, "code");
                     JsonElement rsp = await client.Request("https://as.hypergryph.com/user/auth/v2/token_by_phone_code",
                         new JsonObject { ["phone"] = phone, ["code"] = code }, LoginHeaders(), ct: ct).ConfigureAwait(false);
-                    string token = GetTokenFromStatus(rsp, ProviderData.T("k.login.failedStatus"));
+                    string token = GetTokenFromStatus(rsp, ProviderData.T("skland.login.failedStatus"));
                     return OkResult(credential: token);
                 }
                 case "login-password":
@@ -59,7 +59,7 @@ public static class SklandActions
                     string phone = ProviderUtil.Param(p, "phone"), password = ProviderUtil.Param(p, "password");
                     JsonElement rsp = await client.Request("https://as.hypergryph.com/user/auth/v1/token_by_phone_password",
                         new JsonObject { ["phone"] = phone, ["password"] = password }, LoginHeaders(), ct: ct).ConfigureAwait(false);
-                    string token = GetTokenFromStatus(rsp, ProviderData.T("k.login.wrongPassword"));
+                    string token = GetTokenFromStatus(rsp, ProviderData.T("skland.login.wrongPassword"));
                     return OkResult(credential: token);
                 }
                 case "login-qrcode-create":
@@ -68,7 +68,7 @@ public static class SklandActions
                         new JsonObject { ["appCode"] = "4ca99fa6b56cc2ba" }, LoginHeaders(), ct: ct).ConfigureAwait(false);
                     JsonElement data = rsp.TryGetProperty("data", out var d) ? d : default;
                     string scanId = ProviderUtil.GetString(data, "scanId");
-                    if (scanId.Length == 0) return FailResult(ProviderData.T("k.login.qrFailed"));
+                    if (scanId.Length == 0) return FailResult(ProviderData.T("skland.login.qrFailed"));
                     string url = ProviderUtil.GetString(data, "scanUrl");
                     if (url.Length == 0) url = $"hypergryph://scan_login?scanId={Uri.EscapeDataString(scanId)}";
                     return OkResult(scanId: scanId, url: url);
@@ -80,14 +80,14 @@ public static class SklandActions
                         $"https://as.hypergryph.com/general/v1/scan_status?scanId={Uri.EscapeDataString(scanId)}",
                         headers: LoginHeaders(), method: "GET", ct: ct).ConfigureAwait(false);
                     int status = ProviderUtil.GetInt(rsp, "status");
-                    if (!ScanStates.TryGetValue(status, out string? state)) return FailResult(ProviderData.T("k.login.qrPollFailed", status));
+                    if (!ScanStates.TryGetValue(status, out string? state)) return FailResult(ProviderData.T("skland.login.qrPollFailed", status));
                     if (state != "confirmed") return OkResult(state: state);
                     JsonElement data = rsp.TryGetProperty("data", out var d) ? d : default;
                     string scanCode = ProviderUtil.GetString(data, "scanCode");
-                    if (scanCode.Length == 0) return FailResult(ProviderData.T("k.login.qrNoAuthCode"));
+                    if (scanCode.Length == 0) return FailResult(ProviderData.T("skland.login.qrNoAuthCode"));
                     JsonElement tok = await client.Request("https://as.hypergryph.com/user/auth/v1/token_by_scan_code",
                         new JsonObject { ["scanCode"] = scanCode }, LoginHeaders(), ct: ct).ConfigureAwait(false);
-                    string token = GetTokenFromStatus(tok, ProviderData.T("k.login.qrExchangeFailed"));
+                    string token = GetTokenFromStatus(tok, ProviderData.T("skland.login.qrExchangeFailed"));
                     return OkResult(state: "confirmed", credential: token);
                 }
 
@@ -96,7 +96,7 @@ public static class SklandActions
                 case "signin":
                     return await SignIn(p, client, ct).ConfigureAwait(false);
                 default:
-                    return FailResult(ProviderData.T("p.err.unknownAction", action.Length > 0 ? action : "-"));
+                    return FailResult(ProviderData.T("provider.error.unknownAction", action.Length > 0 ? action : "-"));
             }
         }
         catch (SklandClient.SklandException ex)
@@ -108,7 +108,7 @@ public static class SklandActions
     private static async Task<JsonObject> WebTerminal(JsonObject p, SklandClient client, CancellationToken ct)
     {
         string token = ProviderUtil.Param(p, "credential", "token");
-        if (token.Length == 0) return FailResult(ProviderData.T("p.err.noCredShort"));
+        if (token.Length == 0) return FailResult(ProviderData.T("common.error.noCredential"));
         var (cred, _) = await client.Login(token, ct).ConfigureAwait(false);
 
         const string ua = "Mozilla/5.0 (Linux; Android 13; 23049RAD8C Build/TQ3A.230805.001; wv) "
@@ -120,7 +120,7 @@ public static class SklandActions
             ["ok"] = true,
             ["webWindow"] = new JsonObject
             {
-                ["title"] = ProviderData.T("menu.gamedata"),
+                ["title"] = ProviderData.T("menu.gameData"),
                 ["url"] = SklandMethods.H5Overview,
                 ["ua"] = ua,
                 ["script"] = script,
@@ -179,7 +179,7 @@ public static class SklandActions
     private static async Task<JsonObject> SignIn(JsonObject p, SklandClient client, CancellationToken ct)
     {
         string token = ProviderUtil.Param(p, "credential", "token");
-        if (token.Length == 0) return FailResult(ProviderData.T("p.err.noCredShort"));
+        if (token.Length == 0) return FailResult(ProviderData.T("common.error.noCredential"));
         client.SetToken(token);
         try
         {
@@ -248,7 +248,7 @@ public static class SklandActions
         if (status != 0) throw new SklandClient.SklandException(fallback);
         JsonElement data = rsp.TryGetProperty("data", out var d) ? d : default;
         string token = ProviderUtil.GetString(data, "token");
-        if (token.Length == 0) throw new SklandClient.SklandException(ProviderData.T("k.login.noToken"));
+        if (token.Length == 0) throw new SklandClient.SklandException(ProviderData.T("skland.login.noToken"));
         return token;
     }
 }

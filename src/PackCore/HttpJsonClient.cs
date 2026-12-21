@@ -51,6 +51,6 @@ public static class HttpJsonClient
                 await Task.Delay(400 + Random.Shared.Next(500), ct).ConfigureAwait(false);
             }
         }
-        throw new InvalidOperationException(ProviderData.T("err.network", last?.Message ?? "unknown"));
+        throw new ProviderFailure(ProviderFailure.Network, ProviderData.T("common.error.network", last?.Message ?? "unknown"));
     }
 }

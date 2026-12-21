@@ -65,7 +65,7 @@ public static partial class LauncherMethods
         JsonElement rsp = await HttpJsonClient.Json(channel.Url, body, ct).ConfigureAwait(false);
         if (rsp.ValueKind != JsonValueKind.Object)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.noticeBad"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.noticeBad"));
         }
         var banners = new JsonArray();
         var groups = new JsonArray();
@@ -147,7 +147,7 @@ public static partial class LauncherMethods
         }
         if (banners.Count == 0 && groups.Count == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.noticeEmpty"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.noticeEmpty"));
         }
         return new JsonObject { ["banners"] = banners, ["groups"] = groups };
     }
@@ -184,7 +184,7 @@ public static partial class LauncherMethods
         string video = bg.ValueKind == JsonValueKind.Object ? GetString(bg, "video_url") : "";
         if (video.Length == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.bgEmpty"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.bgEmpty"));
         }
         return new JsonObject { ["video"] = video, ["poster"] = bg.ValueKind == JsonValueKind.Object ? GetString(bg, "url") : "" };
     }
@@ -193,19 +193,23 @@ public static partial class LauncherMethods
     {
         if (token.Length == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.emptyToken"));
+            throw new ProviderFailure(ProviderFailure.Credential, ProviderData.T("provider.error.emptyToken"));
         }
         JsonElement granted = await HttpJsonClient.Json($"{AsHost}/user/oauth2/v2/grant",
             new JsonObject { ["token"] = token, ["appCode"] = HgAppCode, ["type"] = 1 }, ct).ConfigureAwait(false);
-        if (GetInt(granted, "status") != 0) throw new InvalidOperationException(ProviderData.T("p.err.credInvalid"));
+        if (GetInt(granted, "status") != 0)
+        {
+
+            throw new ProviderFailure(ProviderFailure.Credential, ProviderData.T("common.error.credentialInvalid"));
+        }
         string oauth = GetString(granted.GetProperty("data"), "token");
-        if (oauth.Length == 0) throw new InvalidOperationException(ProviderData.T("p.err.grantNoToken"));
+        if (oauth.Length == 0) throw new ProviderFailure(ProviderFailure.Credential, ProviderData.T("provider.error.grantNoToken"));
 
         string listingUrl = $"{BindingHost}/account/binding/v1/binding_list?token={Uri.EscapeDataString(oauth)}&appCode={GameAppCode}";
         JsonElement listing = await HttpJsonClient.Json(listingUrl, null, ct).ConfigureAwait(false);
         if (GetInt(listing, "status") != 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.bindingList", GetString(listing, "msg")));
+            throw new ProviderFailure(ProviderFailure.Credential, ProviderData.T("provider.error.bindingList", GetString(listing, "msg")));
         }
         JsonElement binding = default;
         if (listing.TryGetProperty("data", out var data) && data.TryGetProperty("list", out var apps))
@@ -223,7 +227,7 @@ public static partial class LauncherMethods
         }
         if (binding.ValueKind == JsonValueKind.Undefined)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.noBinding"));
+            throw new ProviderFailure(ProviderFailure.Credential, ProviderData.T("provider.error.noBinding"));
         }
         JsonElement role = default;
         if (binding.TryGetProperty("roles", out var roles) && roles.GetArrayLength() > 0) role = roles[0];
@@ -234,10 +238,10 @@ public static partial class LauncherMethods
             new JsonObject { ["token"] = oauth, ["uid"] = GetString(binding, "uid") }, ct).ConfigureAwait(false);
         if (GetInt(exchanged, "status") != 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.u8Exchange", GetString(exchanged, "msg")));
+            throw new ProviderFailure(ProviderFailure.Credential, ProviderData.T("provider.error.characterTokenExchange", GetString(exchanged, "msg")));
         }
         string u8 = exchanged.TryGetProperty("data", out var d2) ? GetString(d2, "token") : "";
-        if (u8.Length == 0) throw new InvalidOperationException(ProviderData.T("p.err.noU8"));
+        if (u8.Length == 0) throw new ProviderFailure(ProviderFailure.Credential, ProviderData.T("provider.error.characterTokenMissing"));
 
         return new JsonObject
         {
@@ -282,7 +286,7 @@ public static partial class LauncherMethods
         string id = Param(p, "account", "id");
         if (id.Length == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.accountNotFound"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.accountNotFound"));
         }
         _ = AccountContext(p, out string packId, out string server, out string mapPath);
 
@@ -348,7 +352,7 @@ public static partial class LauncherMethods
         if (pasted.Length > 0)
         {
             JsonObject? parsed = await ParseGachaLink(pasted, ct).ConfigureAwait(false);
-            if (parsed is null) throw new InvalidOperationException(ProviderData.T("p.err.badGachaUrl"));
+            if (parsed is null) throw new InvalidOperationException(ProviderData.T("provider.error.badGachaUrl"));
             return parsed;
         }
         string prefer = Param(p, "provider");
@@ -364,6 +368,6 @@ public static partial class LauncherMethods
                 if (parsed is not null) return parsed;
             }
         }
-        throw new InvalidOperationException(ProviderData.T("p.err.noLogUrl"));
+        throw new InvalidOperationException(ProviderData.T("provider.error.noLogUrl"));
     }
 }

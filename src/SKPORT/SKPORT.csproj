@@ -9,7 +9,7 @@
     <RootNamespace>Endfield.Plugin</RootNamespace>
     <AssemblyName>Endfield.SKPORT</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
-    
+
     <AriettaRepo Condition="'$(AriettaRepo)' == ''">..\..\..\..\Arietta</AriettaRepo>
   </PropertyGroup>
 

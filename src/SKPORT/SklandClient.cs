@@ -69,26 +69,26 @@ internal sealed partial class SklandClient
         }
         catch (Exception ex)
         {
-            throw new SklandException(ProviderData.T("err.network", ex.Message));
+            throw new SklandException(ProviderData.T("common.error.network", ex.Message));
         }
         try { return JsonDocument.Parse(raw).RootElement.Clone(); }
-        catch { throw new SklandException(ProviderData.T("k.err.notJson", raw.Length > 160 ? raw[..160] : raw)); }
+        catch { throw new SklandException(ProviderData.T("skland.error.notJson", raw.Length > 160 ? raw[..160] : raw)); }
     }
 
     internal async Task<(string Cred, string Secret)> Login(string token, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(token)) throw new SklandException(ProviderData.T("k.err.noCred"));
+        if (string.IsNullOrWhiteSpace(token)) throw new SklandException(ProviderData.T("common.error.noCredential"));
         JsonElement grant = await Request($"{AsHost}/user/oauth2/v2/grant",
             new JsonObject { ["token"] = token, ["appCode"] = SklandAppCode, ["type"] = 0 }, ct: ct).ConfigureAwait(false);
         string code = grant.TryGetProperty("data", out var gd) ? GetString(gd, "code") : "";
-        if (code.Length == 0) throw new SklandException(ProviderData.T("k.err.credInvalid"));
+        if (code.Length == 0) throw new SklandException(ProviderData.T("common.error.credentialInvalid"));
         JsonElement credRsp = await Request($"{SkHost}/api/v1/user/auth/generate_cred_by_code",
             new JsonObject { ["kind"] = 1, ["code"] = code }, ct: ct).ConfigureAwait(false);
         JsonElement data = credRsp.TryGetProperty("data", out var d) ? d : default;
         string cred = GetString(data, "cred"), secret = GetString(data, "token");
         if (GetInt(credRsp, "code") != 0 || cred.Length == 0 || secret.Length == 0)
         {
-            throw new SklandException(ProviderData.T("k.err.credExchange", GetString(credRsp, "message")));
+            throw new SklandException(ProviderData.T("skland.error.credentialExchange", GetString(credRsp, "message")));
         }
         return (cred, secret);
     }
@@ -129,7 +129,7 @@ internal sealed partial class SklandClient
         }
         if (code != 0)
         {
-            throw new SklandException(ProviderData.T("k.err.sklandCode", code, GetString(rsp, "message")));
+            throw new SklandException(ProviderData.T("skland.error.sklandCode", code, GetString(rsp, "message")));
         }
         return rsp.TryGetProperty("data", out var data) ? data : default;
     }
@@ -152,7 +152,7 @@ internal sealed partial class SklandClient
         }
         if (code != 0)
         {
-            throw new SklandException(ProviderData.T("k.err.sklandCode", code, GetString(rsp, "message")));
+            throw new SklandException(ProviderData.T("skland.error.sklandCode", code, GetString(rsp, "message")));
         }
         return rsp.TryGetProperty("data", out var data) ? data : default;
     }
@@ -177,12 +177,12 @@ internal sealed partial class SklandClient
         string roleId = GetString(role, "roleId");
         string serverId = GetString(role, "serverId");
         if (serverId.Length == 0) serverId = GetString(bound, "channelMasterId");
-        if (roleId.Length == 0) throw new SklandException(ProviderData.T("k.err.noRoleId"));
+        if (roleId.Length == 0) throw new SklandException(ProviderData.T("skland.error.noRoleId"));
 
         JsonElement teenager = await SignedGet("/api/v1/user/teenager", "", cred, secret, ct).ConfigureAwait(false);
         JsonElement teen = teenager.TryGetProperty("teenager", out var t) ? t : default;
         string userId = GetString(teen, "userId");
-        if (userId.Length == 0) throw new SklandException(ProviderData.T("k.err.noUserId"));
+        if (userId.Length == 0) throw new SklandException(ProviderData.T("skland.error.noUserId"));
 
         string q = $"roleId={Uri.EscapeDataString(roleId)}&serverId={Uri.EscapeDataString(serverId)}&userId={Uri.EscapeDataString(userId)}";
         return (q, roleId, serverId);

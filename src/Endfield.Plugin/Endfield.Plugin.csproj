@@ -11,24 +11,22 @@
     <Platforms>x64</Platforms>
     <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    
+
     <AriettaRepo Condition="'$(AriettaRepo)' == ''">..\..\..\..\Arietta</AriettaRepo>
     <EnableDefaultPageItems>true</EnableDefaultPageItems>
     <NoWarn>$(NoWarn);MVVMTK0050</NoWarn>
   </PropertyGroup>
 
-  
   <ItemGroup>
     <EmbeddedResource Include="Pages\EchoesPage.xaml" />
     <EmbeddedResource Include="Pages\MonumentPage.xaml" />
     <EmbeddedResource Include="Pages\PackSectionPage.xaml" />
-    
+
     <EmbeddedResource Include="Settings\SettingsPage.xaml" />
     <Page Remove="Pages\*.xaml" />
     <Page Remove="Settings\*.xaml" />
   </ItemGroup>
 
-  
   <ItemGroup>
     <ProjectReference Include="..\PackCore\PackCore.csproj" />
     <ProjectReference Include="..\SKPORT\SKPORT.csproj" />
@@ -45,7 +43,6 @@
     <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
   </ItemGroup>
 
-  
   <ItemGroup>
     <Reference Include="Arietta">
       <HintPath>$(AriettaRepo)\src\bin\x64\Debug\Arietta.dll</HintPath>

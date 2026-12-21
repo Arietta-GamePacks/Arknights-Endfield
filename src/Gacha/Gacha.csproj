@@ -8,17 +8,16 @@
     <RootNamespace>Endfield.Plugin</RootNamespace>
     <AssemblyName>Endfield.Gacha</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
-    
+
     <AriettaRepo Condition="'$(AriettaRepo)' == ''">..\..\..\..\Arietta</AriettaRepo>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\PackCore\PackCore.csproj" />
-    
+
     <ProjectReference Include="..\Launcher\Launcher.csproj" />
   </ItemGroup>
 
-  
   <ItemGroup>
     <Reference Include="Arietta">
       <HintPath>$(AriettaRepo)\src\bin\x64\Debug\Arietta.dll</HintPath>

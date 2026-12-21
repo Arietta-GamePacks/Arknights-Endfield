@@ -154,10 +154,18 @@ public sealed class SettingsPage : Page, IPluginPageInitialize
         }
     }
 
+    private static IEnumerable<object?>? Enumerate(object? raw) => raw switch
+    {
+        null => null,
+        IEnumerable<object?> seq => seq,
+        System.Collections.IEnumerable seq => seq.Cast<object?>(),
+        _ => null,
+    };
+
     private static List<GroupModel> ParseModel(Dictionary<string, object?> model)
     {
         var groups = new List<GroupModel>();
-        if (!model.TryGetValue("groups", out object? raw) || raw is not List<object?> array)
+        if (!model.TryGetValue("groups", out object? raw) || Enumerate(raw) is not { } array)
         {
             return groups;
         }
@@ -174,7 +182,7 @@ public sealed class SettingsPage : Page, IPluginPageInitialize
                 Style = Str(gd, "style") is { Length: > 0 } s ? s : "list",
                 Description = Str(gd, "description"),
             };
-            if (gd.TryGetValue("rows", out object? rowsRaw) && rowsRaw is List<object?> rows)
+            if (gd.TryGetValue("rows", out object? rowsRaw) && Enumerate(rowsRaw) is { } rows)
             {
                 foreach (object? r in rows)
                 {
@@ -216,7 +224,7 @@ public sealed class SettingsPage : Page, IPluginPageInitialize
         }
         model.VisibleWhen = ParseConditions(row.TryGetValue("visibleWhen", out object? vis) ? vis : null);
         model.EnabledWhen = ParseConditions(row.TryGetValue("enabledWhen", out object? ena) ? ena : null);
-        if (row.TryGetValue("options", out object? opts) && opts is List<object?> options)
+        if (row.TryGetValue("options", out object? opts) && Enumerate(opts) is { } options)
         {
             foreach (object? o in options)
             {
@@ -237,7 +245,7 @@ public sealed class SettingsPage : Page, IPluginPageInitialize
         {
             result.Add((Str(one, "key"), Int(one, "value")));
         }
-        else if (raw is List<object?> many)
+        else if (Enumerate(raw) is { } many)
         {
             foreach (object? item in many)
             {
@@ -323,13 +331,17 @@ public sealed class SettingsPage : Page, IPluginPageInitialize
         };
         for (int c = 0; c < columns; c++)
         {
+
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         }
         var placements = new List<(FrameworkElement Item, int Row, int Column, int Span)>();
         int gridRow = 0, gridCol = 0;
         foreach (RowModel rowModel in group.Rows)
         {
-            if (style == "compact" && rowModel.Control == "slider")
+
+            bool longChoice = rowModel.Control == "choice"
+                && rowModel.Options.Any(o => o.Label.Length > 12);
+            if (style == "compact" && (rowModel.Control == "slider" || longChoice))
             {
                 if (gridCol != 0) { gridRow++; gridCol = 0; }
                 placements.Add((BuildRow(rowModel, style, wide: true), gridRow, 0, columns));
@@ -458,16 +470,46 @@ public sealed class SettingsPage : Page, IPluginPageInitialize
         return toggle;
     }
 
+    private static double MeasureText(string text, double fontSize = 14, FontFamily? fontFamily = null)
+    {
+        if (string.IsNullOrEmpty(text)) return 0;
+        var tb = new TextBlock { Text = text, FontSize = fontSize };
+        if (fontFamily is not null) tb.FontFamily = fontFamily;
+        tb.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        return tb.DesiredSize.Width;
+    }
+
     private ComboBox BuildChoice(RowModel row, string style = "list")
     {
         bool compact = style == "compact";
         var combo = new ComboBox
         {
+
             MinWidth = compact ? 86 : 160,
             ItemsSource = row.Options.Select(o => o.Label).ToList(),
         };
+        double widest = row.Options.Count == 0
+            ? 0
+            : row.Options.Max(o => MeasureText(o.Label));
+        if (widest > 0)
+        {
+
+            combo.MinWidth = Math.Max(combo.MinWidth, widest * 1.1 + 72);
+        }
         int index = row.Options.FindIndex(o => o.Value == row.Value);
         combo.SelectedIndex = index >= 0 ? index : -1;
+
+        combo.Loaded += (sender, _) =>
+        {
+            var cb = (ComboBox)sender;
+            double widest = row.Options.Count == 0
+                ? 0
+                : row.Options.Max(o => MeasureText(o.Label, cb.FontSize, cb.FontFamily));
+            double need = widest + 72;
+            if (cb.MinWidth < need) cb.MinWidth = need;
+            Log.LogDebug("Choice {Key}: widest={Widest:F0} need={Need:F0} minWidth={MinWidth:F0}",
+                row.Key, widest, need, cb.MinWidth);
+        };
         combo.SelectionChanged += (_, _) =>
         {
             if (_loading || combo.SelectedIndex < 0 || combo.SelectedIndex >= row.Options.Count) return;

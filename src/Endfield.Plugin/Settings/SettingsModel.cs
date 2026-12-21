@@ -60,146 +60,127 @@ static Dictionary<string, object?> BuildModel()
         currentHeight = videoH.Value;
     }
 
-    const string customUiKey = "ui:custom-resolution";
-    var isCustom = !presets.Any(p => p.W == currentWidth && p.H == currentHeight);
-    var customRow = new Dictionary<string, object?>
-    {
-        ["key"] = customUiKey,
-        ["label"] = T("s.row.customRes"),
-        ["control"] = "check",
-        ["value"] = isCustom ? 1L : 0L,
-        ["exists"] = true,
-        ["on"] = 1L,
-        ["off"] = 0L,
-        ["uiOnly"] = true,
-        ["exclusiveGroup"] = "display",
-        ["hint"] = T(isCustom ? "s.hint.customOut" : "s.hint.customIn", currentWidth, currentHeight),
-    };
+    var windowRow = Check("video_full_screen_h1998742411", T("settings.row.windowMode"), on: 3, off: 0,
+        exclusiveGroup: "display");
 
-    var presetRow = Choice(widthKey, "", presetOptions,
-        enabledWhenAll: Conditions((customUiKey, 0L)));
+    var presetRow = Choice(widthKey, "", presetOptions);
 
     presetRow["value"] = Slot(currentWidth, currentHeight);
-    presetRow["hint"] = T("s.hint.preset", currentWidth, currentHeight,
+    presetRow["hint"] = T("settings.hint.preset", currentWidth, currentHeight,
         widthKey, heightKey, videoWidthKey, videoHeightKey);
 
-    var display = Group(0, T("s.grp.display"), new List<object?>
+    var display = Group(0, T("settings.group.display"), new List<object?>
     {
 
-        Check("video_full_screen_h1998742411", T("s.row.fullscreen"), on: 1, off: 0, exclusiveGroup: "display"),
-        customRow,
+        Check("video_full_screen_h1998742411", T("settings.row.fullscreen"), on: 1, off: 0, exclusiveGroup: "display"),
+        windowRow,
         presetRow,
-
-        Number(widthKey, "", 640, 7680,
-            enabledWhenAll: Conditions((customUiKey, 1L)), join: "×", mirrorTo: new List<string> { videoWidthKey }),
-        Number(heightKey, "", 480, 4320,
-            enabledWhenAll: Conditions((customUiKey, 1L)), mirrorTo: new List<string> { videoHeightKey }),
     }, "stack");
 
     const string qualityKey = "video_quality_main_h2648490162";
     var (qualityValue, _) = Read(qualityKey);
     var (customValue, _) = Read(CustomKey);
-    var qualityRow = Choice(qualityKey, T("s.row.qualityPreset"), new List<Dictionary<string, object?>>
+    var qualityRow = Choice(qualityKey, T("settings.row.qualityPreset"), new List<Dictionary<string, object?>>
     {
-        Opt(0, T("s.opt.custom"), new Dictionary<string, long> { [qualityKey] = qualityValue, [CustomKey] = 1 }),
-        Opt(1, T("s.opt.ultra"), customWriteOff), Opt(2, T("s.opt.high"), customWriteOff),
-        Opt(3, T("s.opt.medium"), customWriteOff),
-        Opt(4, T("s.opt.low"), customWriteOff), Opt(5, T("s.opt.ultraLow"), customWriteOff),
+        Opt(0, T("settings.option.custom"), new Dictionary<string, long> { [qualityKey] = qualityValue, [CustomKey] = 1 }),
+        Opt(1, T("settings.option.ultra"), customWriteOff), Opt(2, T("settings.option.high"), customWriteOff),
+        Opt(3, T("settings.option.medium"), customWriteOff),
+        Opt(4, T("settings.option.low"), customWriteOff), Opt(5, T("settings.option.ultraLow"), customWriteOff),
     });
 
     qualityRow["value"] = customValue == 1 ? 0 : qualityValue;
 
-    var quality = Group(0, T("s.grp.quality"), new List<object?>
+    var quality = Group(0, T("settings.group.quality"), new List<object?>
     {
         qualityRow,
-        Choice("video_frame_rate_8_h697513772", T("s.row.fpsLimit"), new List<Dictionary<string, object?>>
+        Choice("video_frame_rate_8_h697513772", T("settings.row.fpsLimit"), new List<Dictionary<string, object?>>
         {
             Opt(1000, "120 FPS"), Opt(2000, "60 FPS"), Opt(3000, "30 FPS"),
         }),
 
-        Choice("video_rendering_scale_pc_h1841363594", T("s.row.renderScale"), new List<Dictionary<string, object?>>
+        Choice("video_rendering_scale_pc_h1841363594", T("settings.row.renderScale"), new List<Dictionary<string, object?>>
         {
             Opt(600, "60%"), Opt(700, "70%"), Opt(800, "80%"), Opt(900, "90%"), Opt(1000, "100%"),
         }, defaultValue: 1000, writes: customWriteOn),
     }, "stack");
 
-    var language = Group(0, T("s.grp.language"), new List<object?>
+    var language = Group(0, T("settings.group.language"), new List<object?>
     {
-        Choice("language_text_change_h1448997164", T("s.row.textLang"), new List<Dictionary<string, object?>>
+        Choice("language_text_change_h1448997164", T("settings.row.textLang"), new List<Dictionary<string, object?>>
         {
             Opt(0, "简体中文"), Opt(4, "繁體中文"), Opt(8, "Deutsch"), Opt(12, "English"),
             Opt(16, "Español"), Opt(20, "Français"), Opt(24, "Bahasa Indonesia"), Opt(28, "Italiano"),
             Opt(32, "日本語"), Opt(36, "한국어"), Opt(40, "Português (Brasil)"), Opt(44, "Русский"),
             Opt(48, "ภาษาไทย"), Opt(52, "Tiếng Việt"),
         }),
-        Choice("language_audio_h2756590110", T("s.row.audioLang"), new List<Dictionary<string, object?>>
+        Choice("language_audio_h2756590110", T("settings.row.audioLang"), new List<Dictionary<string, object?>>
         {
             Opt(1, "中文"), Opt(2, "English"), Opt(3, "日本語"), Opt(4, "한국어"),
         }),
-    }, "stack", T("s.desc.langNote"));
+    }, "stack", T("settings.description.langNote"));
 
     const string upscalerKey = "video_quality_upscaler_2_h1962157691";
     const string framegenKey = "video_quality_framegen_1_h428217478";
 
-    var details = Group(1, T("s.grp.details"), new List<object?>
+    var details = Group(1, T("settings.group.details"), new List<object?>
     {
-        Choice("video_quality_anisoLevel_1_h3121203451", T("s.row.aniso"), new List<Dictionary<string, object?>>
+        Choice("video_quality_anisoLevel_1_h3121203451", T("settings.row.aniso"), new List<Dictionary<string, object?>>
         {
             Opt(1000, "1x"), Opt(2000, "2x"), Opt(3000, "4x"), Opt(4000, "8x"),
         }, writes: customWriteOn),
-        Choice("video_quality_scene_detail_1_h1593605959", T("s.row.sceneDetail"), new List<Dictionary<string, object?>>
+        Choice("video_quality_scene_detail_1_h1593605959", T("settings.row.sceneDetail"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.ultra")), Opt(2000, T("s.opt.high")),
-            Opt(3000, T("s.opt.medium")), Opt(4000, T("s.opt.low")),
+            Opt(1000, T("settings.option.ultra")), Opt(2000, T("settings.option.high")),
+            Opt(3000, T("settings.option.medium")), Opt(4000, T("settings.option.low")),
         }, writes: customWriteOn),
-        Choice("video_quality_effect_1_h2848831456", T("s.row.effects"), new List<Dictionary<string, object?>>
+        Choice("video_quality_effect_1_h2848831456", T("settings.row.effects"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.ultra")), Opt(2000, T("s.opt.high")),
-            Opt(3000, T("s.opt.medium")), Opt(4000, T("s.opt.low")),
+            Opt(1000, T("settings.option.ultra")), Opt(2000, T("settings.option.high")),
+            Opt(3000, T("settings.option.medium")), Opt(4000, T("settings.option.low")),
         }, writes: customWriteOn),
 
-        Choice("teammate_skill_effect_strength_h2714892057", T("s.row.teammateFx"), new List<Dictionary<string, object?>>
+        Choice("teammate_skill_effect_strength_h2714892057", T("settings.row.teammateFx"), new List<Dictionary<string, object?>>
         {
-            Opt(1, T("s.opt.high")), Opt(2, T("s.opt.medium")), Opt(3, T("s.opt.low")),
+            Opt(1, T("settings.option.high")), Opt(2, T("settings.option.medium")), Opt(3, T("settings.option.low")),
         }, writes: customWriteOn),
-        Slider("teammate_skill_effect_opacity_h2087682085", T("s.row.teammateFxOpacity"), 0, 1, 0.1, 1000,
+        Slider("teammate_skill_effect_opacity_h2087682085", T("settings.row.teammateFxOpacity"), 0, 1, 0.1, 1000,
             defaultWhenMissing: 1000, writes: customWriteOn),
-        Toggle("video_quality_vsync_v2_2_h1194426206", T("s.row.vsync"), on: 1, off: 0, writes: customWriteOn),
-        Choice("video_quality_shadowmap_1_h128234669", T("s.row.shadows"), new List<Dictionary<string, object?>>
+        Toggle("video_quality_vsync_v2_2_h1194426206", T("settings.row.vsync"), on: 1, off: 0, writes: customWriteOn),
+        Choice("video_quality_shadowmap_1_h128234669", T("settings.row.shadows"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.high")), Opt(2000, T("s.opt.medium")),
-            Opt(3000, T("s.opt.low")), Opt(4000, T("s.opt.ultraLow")),
+            Opt(1000, T("settings.option.high")), Opt(2000, T("settings.option.medium")),
+            Opt(3000, T("settings.option.low")), Opt(4000, T("settings.option.ultraLow")),
         }, writes: customWriteOn),
-        Choice("video_texture_quality_1_h3061223496", T("s.row.textures"), new List<Dictionary<string, object?>>
+        Choice("video_texture_quality_1_h3061223496", T("settings.row.textures"), new List<Dictionary<string, object?>>
         {
-            Opt(2000, T("s.opt.medium")), Opt(3000, T("s.opt.low")),
+            Opt(2000, T("settings.option.medium")), Opt(3000, T("settings.option.low")),
         }, writes: customWriteOn),
-        Choice("video_quality_volumetricfog_1_h4151020765", T("s.row.volFog"), new List<Dictionary<string, object?>>
+        Choice("video_quality_volumetricfog_1_h4151020765", T("settings.row.volFog"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.ultra")), Opt(2000, T("s.opt.medium")), Opt(5000, T("s.opt.off")),
+            Opt(1000, T("settings.option.ultra")), Opt(2000, T("settings.option.medium")), Opt(5000, T("settings.option.off")),
         }, writes: customWriteOn),
-        Choice("video_quality_volumetriccloud_1_h4135137794", T("s.row.volCloud"), new List<Dictionary<string, object?>>
+        Choice("video_quality_volumetriccloud_1_h4135137794", T("settings.row.volCloud"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.ultra")), Opt(3000, T("s.opt.medium")), Opt(5000, T("s.opt.ultraLow")),
+            Opt(1000, T("settings.option.ultra")), Opt(3000, T("settings.option.medium")), Opt(5000, T("settings.option.ultraLow")),
         }, writes: customWriteOn),
-        Choice("video_quality_ao_1_h2648627865", T("s.row.ao"), new List<Dictionary<string, object?>>
+        Choice("video_quality_ao_1_h2648627865", T("settings.row.ao"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.high")), Opt(3000, T("s.opt.low")), Opt(4000, T("s.opt.ultraLow")),
+            Opt(1000, T("settings.option.high")), Opt(3000, T("settings.option.low")), Opt(4000, T("settings.option.ultraLow")),
         }, writes: customWriteOn),
-        Choice("video_quality_environment_renderfeature_1_h2552402819", T("s.row.envDetail"), new List<Dictionary<string, object?>>
+        Choice("video_quality_environment_renderfeature_1_h2552402819", T("settings.row.envDetail"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.high")), Opt(3000, T("s.opt.low")),
+            Opt(1000, T("settings.option.high")), Opt(3000, T("settings.option.low")),
         }, writes: customWriteOn),
-        Choice("video_quality_grass_sparsity_1_h587916507", T("s.row.grass"), new List<Dictionary<string, object?>>
+        Choice("video_quality_grass_sparsity_1_h587916507", T("settings.row.grass"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.high")), Opt(2000, T("s.opt.low")),
+            Opt(1000, T("settings.option.high")), Opt(2000, T("settings.option.low")),
         }, writes: customWriteOn),
-        Toggle("video_quality_chromatic_aberration_1_h1000454999", T("s.row.chroma"), on: 1000, off: 0, writes: customWriteOn),
-        Choice("video_quality_screenspacereflection_1_h1017734168", T("s.row.ssr"), new List<Dictionary<string, object?>>
+        Toggle("video_quality_chromatic_aberration_1_h1000454999", T("settings.row.chroma"), on: 1000, off: 0, writes: customWriteOn),
+        Choice("video_quality_screenspacereflection_1_h1017734168", T("settings.row.ssr"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.ultra")), Opt(4000, T("s.opt.low")), Opt(5000, T("s.opt.off")),
+            Opt(1000, T("settings.option.ultra")), Opt(4000, T("settings.option.low")), Opt(5000, T("settings.option.off")),
         }, writes: customWriteOn),
-        Toggle("video_quality_contactshadow_1_h2952688721", T("s.row.contactShadow"), on: 1000, off: 0, writes: customWriteOn),
+        Toggle("video_quality_contactshadow_1_h2952688721", T("settings.row.contactShadow"), on: 1000, off: 0, writes: customWriteOn),
     }, "compact");
 
     var upscalerOptions = new List<Dictionary<string, object?>>();
@@ -210,7 +191,7 @@ static Dictionary<string, object?> BuildModel()
     upscalerOptions.Add(Opt(2000, "TAAU"));
     upscalerOptions.Add(Opt(3000, "AMD FSR 3"));
 
-    var framegenOptions = new List<Dictionary<string, object?>> { Opt(1000, T("s.opt.off")) };
+    var framegenOptions = new List<Dictionary<string, object?>> { Opt(1000, T("settings.option.off")) };
     if (nvidia)
     {
         framegenOptions.Add(Opt(2000, "DLSS"));
@@ -220,32 +201,32 @@ static Dictionary<string, object?> BuildModel()
 
     var upscalingRows = new List<object?>
     {
-        Choice(upscalerKey, T("s.row.upscaler"), upscalerOptions, writes: customWriteOn),
-        Choice("video_quality_fsr3_mode_1_h3089342015", T("s.row.fsrMode"), new List<Dictionary<string, object?>>
+        Choice(upscalerKey, T("settings.row.upscaler"), upscalerOptions, writes: customWriteOn),
+        Choice("video_quality_fsr3_mode_1_h3089342015", T("settings.row.fsrMode"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.ultraPerf")), Opt(2000, T("s.opt.perf")), Opt(3000, T("s.opt.balanced")),
-            Opt(4000, T("s.opt.quality")), Opt(5000, T("s.opt.nativeAA")),
+            Opt(1000, T("settings.option.ultraPerf")), Opt(2000, T("settings.option.perf")), Opt(3000, T("settings.option.balanced")),
+            Opt(4000, T("settings.option.quality")), Opt(5000, T("settings.option.nativeAA")),
         }, visibleWhen: (upscalerKey, 3000), writes: customWriteOn),
-        Slider("video_quality_sharpness_1_h923865732", T("s.row.sharpness"), 0, 1, 0.1, 1000, writes: customWriteOn),
-        Choice(framegenKey, T("s.row.framegen"), framegenOptions, writes: customWriteOn),
+        Slider("video_quality_sharpness_1_h923865732", T("settings.row.sharpness"), 0, 1, 0.1, 1000, writes: customWriteOn),
+        Choice(framegenKey, T("settings.row.framegen"), framegenOptions, writes: customWriteOn),
     };
     if (nvidia)
     {
-        upscalingRows.Add(Choice("video_quality_dlss_mode_1_h833809667", T("s.row.dlssMode"), new List<Dictionary<string, object?>>
+        upscalingRows.Add(Choice("video_quality_dlss_mode_1_h833809667", T("settings.row.dlssMode"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.ultraPerfDLSS")), Opt(2000, T("s.opt.perf")), Opt(3000, T("s.opt.balanced")),
-            Opt(4000, T("s.opt.quality")), Opt(5000, "DLAA"),
+            Opt(1000, T("settings.option.ultraPerfDLSS")), Opt(2000, T("settings.option.perf")), Opt(3000, T("settings.option.balanced")),
+            Opt(4000, T("settings.option.quality")), Opt(5000, "DLAA"),
         }, visibleWhen: (upscalerKey, 1000), writes: customWriteOn, defaultValue: 4000));
-        upscalingRows.Add(Choice("video_quality_dlssg_mode_1_h1229296740", T("s.row.dlssFgMode"), new List<Dictionary<string, object?>>
+        upscalingRows.Add(Choice("video_quality_dlssg_mode_1_h1229296740", T("settings.row.dlssFgMode"), new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.auto")), Opt(2000, "2×"), Opt(3000, "3×"), Opt(4000, "4×"),
+            Opt(1000, T("settings.option.auto")), Opt(2000, "2×"), Opt(3000, "3×"), Opt(4000, "4×"),
         }, visibleWhen: (framegenKey, 2000), writes: customWriteOn));
         upscalingRows.Add(Choice("video_quality_reflex_1_h358679639", "NVIDIA Reflex", new List<Dictionary<string, object?>>
         {
-            Opt(1000, T("s.opt.off")), Opt(2000, T("s.opt.on")), Opt(3000, T("s.opt.onBoost")),
+            Opt(1000, T("settings.option.off")), Opt(2000, T("settings.option.on")), Opt(3000, T("settings.option.onBoost")),
         }, writes: customWriteOn));
     }
-    var upscaling = Group(1, T("s.grp.upscaling"), upscalingRows, "compact");
+    var upscaling = Group(1, T("settings.group.upscaling"), upscalingRows, "compact");
 
     return new Dictionary<string, object?>
     {
@@ -292,7 +273,7 @@ static Dictionary<string, object?> Row(string key, string label, string control,
     ["value"] = value,
     ["exists"] = found,
 
-    ["hint"] = found ? T("s.hint.found", key, value) : T("s.hint.missing", key),
+    ["hint"] = found ? T("settings.hint.found", key, value) : T("settings.hint.missing", key),
 };
 
 static long Slot(long width, long height) => width * 10000 + height;

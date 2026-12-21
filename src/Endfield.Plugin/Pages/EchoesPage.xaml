@@ -7,7 +7,6 @@
         <RowDefinition Height="*" />
     </Grid.RowDefinitions>
 
-    
     <Grid Margin="0,0,24,0">
         <StackPanel HorizontalAlignment="Left"
                     Orientation="Horizontal"
@@ -24,7 +23,6 @@
         </StackPanel>
     </Grid>
 
-    
     <ScrollViewer x:Name="Scroll_Content"
                   Grid.Row="1"
                   Margin="32,10,10,12"

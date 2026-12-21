@@ -13,7 +13,7 @@ namespace Endfield.Plugin;
 internal static class CSharpProvider
 {
     private const string PackId = "arknights-endfield";
-    private const string PackVersion = "1.0.0";
+    private const string PackVersion = "1.0.1";
 
     private static readonly HashSet<string> OwnedMethods = new(StringComparer.Ordinal)
     {
@@ -85,13 +85,19 @@ internal static class CSharpProvider
             };
             if (result is null)
             {
-                return Error("not_implemented", ProviderData.T("p.err.notImplemented", method));
+                return Error("not_implemented", ProviderData.T("provider.error.notImplemented", method));
             }
             return Success(result);
         }
+        catch (ProviderFailure ex)
+        {
+
+            return Error(ex.Category, ex.UserMessage, toast: ex.Category == ProviderFailure.Credential);
+        }
         catch (Exception ex)
         {
-            return Error("internal_error", $"{ex.GetType().Name}: {ex.Message}");
+
+            return Error("internal_error", $"{ex.GetType().Name}: {ex.Message}", toast: false);
         }
     }
 
@@ -110,19 +116,31 @@ internal static class CSharpProvider
     private static string Success(object result)
     {
         var node = JsonSerializer.SerializeToNode(result) ?? new JsonObject();
-        return new JsonObject { ["ok"] = true, ["result"] = node }.ToJsonString();
+        var envelope = new JsonObject { ["ok"] = true, ["result"] = node };
+
+        if (node is JsonObject obj && obj["toast"] is JsonObject toast)
+        {
+            envelope["toast"] = toast.DeepClone();
+            obj.Remove("toast");
+        }
+        return envelope.ToJsonString();
     }
 
-    internal static string Error(string code, string message)
-        => new JsonObject
+    internal static string Error(string code, string message, bool toast = false)
+    {
+        var envelope = new JsonObject
         {
             ["ok"] = false,
             ["error"] = new JsonObject { ["code"] = code, ["message"] = message },
-
-            ["toast"] = new JsonObject
+        };
+        if (toast)
+        {
+            envelope["toast"] = new JsonObject
             {
                 ["message"] = message,
                 ["severity"] = "error",
-            },
-        }.ToJsonString();
+            };
+        }
+        return envelope.ToJsonString();
+    }
 }

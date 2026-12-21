@@ -54,12 +54,12 @@ public static partial class UpdateMethods
         if (!pkg.TryGetProperty("packs", out JsonElement packs)
             || packs.ValueKind != JsonValueKind.Array || packs.GetArrayLength() == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.updateEmpty"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.updateEmpty"));
         }
         string baseUrl = UpdStr(pkg, "file_path").TrimEnd('/');
         if (baseUrl.Length == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.updateEmpty"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.updateEmpty"));
         }
 
         string? local = null;
@@ -249,7 +249,7 @@ public static partial class UpdateMethods
         }
         catch (Exception ex)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.configBad", ex.Message));
+            throw new InvalidOperationException(ProviderData.T("provider.error.configBad", ex.Message));
         }
     }
 
@@ -387,12 +387,12 @@ public static partial class UpdateMethods
         string packDir = (p["pack_dir"]?.GetValue<string>() ?? "").Trim();
         if (packDir.Length == 0)
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.updateNoPackDir"));
+            throw new InvalidOperationException(ProviderData.T("provider.error.updateNoPackDir"));
         }
         string exe = Path.Combine(packDir, UpdaterExe);
         if (!File.Exists(exe))
         {
-            throw new InvalidOperationException(ProviderData.T("p.err.updateNoExe", exe));
+            throw new InvalidOperationException(ProviderData.T("provider.error.updateNoExe", exe));
         }
 
         var psi = new ProcessStartInfo
@@ -410,7 +410,7 @@ public static partial class UpdateMethods
             StandardErrorEncoding = new UTF8Encoding(false),
         };
         using Process process = Process.Start(psi)
-            ?? throw new InvalidOperationException(ProviderData.T("p.err.updateStartFail"));
+            ?? throw new InvalidOperationException(ProviderData.T("provider.error.updateStartFail"));
         using CancellationTokenRegistration reg = ct.Register(() =>
         {
             try { process.Kill(entireProcessTree: true); } catch { }
@@ -436,7 +436,7 @@ public static partial class UpdateMethods
                         Debug.WriteLine($"[pack-updater] {line}");
                     }
                 }
-                catch {   }
+                catch { }
             }, CancellationToken.None);
 
             bool sawErrorLine = false;
@@ -455,7 +455,7 @@ public static partial class UpdateMethods
                         sawErrorLine = doc.RootElement.TryGetProperty("ok", out JsonElement ok)
                             && ok.ValueKind == JsonValueKind.False;
                     }
-                    catch {   }
+                    catch { }
                 }
                 onLine(line);
             }
@@ -469,7 +469,7 @@ public static partial class UpdateMethods
             if (!sawErrorLine && process.ExitCode != 0)
             {
 
-                onLine(ProviderEnvelope.Error("internal_error", ProviderData.T("p.err.updateExit", process.ExitCode)));
+                onLine(ProviderEnvelope.Error("internal_error", ProviderData.T("provider.error.updateExit", process.ExitCode)));
             }
         }
         finally

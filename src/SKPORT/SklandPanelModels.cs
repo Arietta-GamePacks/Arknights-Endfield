@@ -310,7 +310,7 @@ public static partial class SklandMethods
                     }
                     segments.Add(all ? new JsonObject { ["mark"] = "check", ["tone"] = "accent", ["label"] = top }
                         : any ? new JsonObject { ["mark"] = "checkDim", ["tone"] = "dim", ["label"] = top }
-                        : new JsonObject { ["mark"] = "none", ["tone"] = "track", ["label"] = "" });
+                        : new JsonObject { ["mark"] = "common.none", ["tone"] = "track", ["label"] = "" });
                 }
             }
             else
@@ -321,7 +321,7 @@ public static partial class SklandMethods
                     bool npass = Bool(SkProp(normal, "isPass")), hpass = Bool(SkProp(hard, "isPass"));
                     segments.Add(hpass ? new JsonObject { ["mark"] = "check", ["tone"] = "accent" }
                         : npass ? new JsonObject { ["mark"] = "checkDim", ["tone"] = "dim" }
-                        : new JsonObject { ["mark"] = "none", ["tone"] = "track" });
+                        : new JsonObject { ["mark"] = "common.none", ["tone"] = "track" });
                     string stageName = ProviderUtil.GetString(normal, "name");
                     if (stageName.Length == 0) stageName = ProviderUtil.GetString(hard, "name");
                     stages.Add(new JsonObject
@@ -351,7 +351,7 @@ public static partial class SklandMethods
                 ["plating"] = new JsonObject
                 {
                     ["plated"] = plated,
-                    ["label"] = ProviderData.T("k.mon.plateName") + ProviderData.T(plated ? "k.mon.plated" : "k.mon.unplated"),
+                    ["label"] = ProviderData.T("skland.monument.plateName") + ProviderData.T(plated ? "skland.monument.plated" : "skland.monument.unplated"),
                     ["name"] = medalName,
                     ["icon"] = medalIcon,
                     ["iconUrl"] = medalUrl,
@@ -363,7 +363,7 @@ public static partial class SklandMethods
 
         return new JsonObject
         {
-            ["title"] = ProviderData.T("k.mon.title"),
+            ["title"] = ProviderData.T("skland.monument.title"),
             ["modes"] = new JsonArray
             {
                 new JsonObject { ["key"] = "on", ["label"] = "On" },
@@ -373,13 +373,13 @@ public static partial class SklandMethods
             ["series"] = series,
             ["strings"] = new JsonObject
             {
-                ["back"] = ProviderData.T("k.mon.back"),
-                ["time"] = ProviderData.T("k.mon.time"),
-                ["bestRecord"] = ProviderData.T("k.mon.bestRecord"),
-                ["desc"] = ProviderData.T("k.mon.desc"),
-                ["traits"] = ProviderData.T("k.mon.traits"),
-                ["recLevel"] = ProviderData.T("k.mon.recLevel"),
-                ["noRecord"] = ProviderData.T("k.mon.noRecord"),
+                ["back"] = ProviderData.T("skland.monument.back"),
+                ["time"] = ProviderData.T("skland.monument.time"),
+                ["bestRecord"] = ProviderData.T("skland.monument.bestRecord"),
+                ["desc"] = ProviderData.T("skland.monument.description"),
+                ["traits"] = ProviderData.T("skland.monument.traits"),
+                ["recLevel"] = ProviderData.T("skland.monument.recLevel"),
+                ["noRecord"] = ProviderData.T("skland.monument.noRecord"),
 
                 ["noInfo"] = "NO INFO",
             },
@@ -389,8 +389,8 @@ public static partial class SklandMethods
     public static async Task<JsonObject> MonumentModel(JsonObject p, CancellationToken ct)
     {
         string token = ProviderUtil.Param(p, "credential", "token");
-        if (token.Length == 0) return new JsonObject { ["error"] = ProviderData.T("p.err.modelNoCred") };
-        if (CommunityIsWip(p)) return new JsonObject { ["error"] = ProviderData.T("p.panel.wipGl") };
+        if (token.Length == 0) return new JsonObject { ["error"] = ProviderData.T("common.error.noCredential") };
+        if (CommunityIsWip(p)) return new JsonObject { ["error"] = ProviderData.T("provider.panel.wipGl") };
         try
         {
             JsonObject model = await BuildMonumentModel(token, ProviderUtil.Param(p, "data_dir"), ct).ConfigureAwait(false);
@@ -426,7 +426,7 @@ public static partial class SklandMethods
     {
         long n = LongOf(sec);
         if (n <= 0) return "";
-        return n >= 60 ? ProviderData.T("p.time.minSec", n / 60, n % 60) : ProviderData.T("p.time.sec", n);
+        return n >= 60 ? ProviderData.T("provider.time.minSec", n / 60, n % 60) : ProviderData.T("provider.time.sec", n);
     }
 
     private static string EchoDate(JsonElement ts)
@@ -536,7 +536,7 @@ public static partial class SklandMethods
                     {
                         SkProp(dg, "normalDungeon"), SkProp(dg, "hardDungeon"), SkProp(dg, "cruelDungeon"),
                     };
-                    string[] labels = ["k.echo.normal", "k.echo.hard", "k.echo.cruel"];
+                    string[] labels = ["common.normal", "skland.echoes.hard", "skland.echoes.cruel"];
                     var diffs = new JsonArray();
                     for (int i = 0; i < trio.Length; i++)
                     {
@@ -561,7 +561,7 @@ public static partial class SklandMethods
                 string wkey = ProviderUtil.GetString(w, "id");
                 if (wkey.Length == 0) wkey = groups.Count.ToString(CultureInfo.InvariantCulture);
                 string label = ProviderUtil.GetString(w, "name");
-                if (label.Length == 0) label = ProviderData.T("k.echo.rotation");
+                if (label.Length == 0) label = ProviderData.T("skland.echoes.rotation");
                 groups.Add(new JsonObject
                 {
                     ["key"] = wkey,
@@ -573,7 +573,7 @@ public static partial class SklandMethods
                 });
             }
             string seasonLabel = ProviderUtil.GetString(s, "name");
-            if (seasonLabel.Length == 0) seasonLabel = ProviderData.T("k.echo.season");
+            if (seasonLabel.Length == 0) seasonLabel = ProviderData.T("skland.echoes.season");
             tabs.Add(new JsonObject
             {
                 ["key"] = skey,
@@ -595,8 +595,8 @@ public static partial class SklandMethods
     public static async Task<JsonObject> EchoesModel(JsonObject p, CancellationToken ct)
     {
         string token = ProviderUtil.Param(p, "credential", "token");
-        if (token.Length == 0) return new JsonObject { ["error"] = ProviderData.T("p.err.modelNoCred") };
-        if (CommunityIsWip(p)) return new JsonObject { ["error"] = ProviderData.T("p.panel.wipGl") };
+        if (token.Length == 0) return new JsonObject { ["error"] = ProviderData.T("common.error.noCredential") };
+        if (CommunityIsWip(p)) return new JsonObject { ["error"] = ProviderData.T("provider.panel.wipGl") };
         try
         {
             return await BuildEchoesModel(token, ProviderUtil.Param(p, "data_dir"), ct).ConfigureAwait(false);
