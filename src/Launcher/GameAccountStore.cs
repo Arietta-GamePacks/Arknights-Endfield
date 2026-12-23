@@ -36,8 +36,8 @@ internal static class GameAccountStore
     {
         [JsonPropertyName("version")] public int Version { get; set; } = 1;
         [JsonPropertyName("id")] public string Id { get; set; } = "";
-        [JsonPropertyName("display")] public string Display { get; set; } = "";
-        [JsonPropertyName("name")] public string Name { get; set; } = "";
+
+        [JsonPropertyName("server")] public string Server { get; set; } = "";
         [JsonPropertyName("uid")] public string Uid { get; set; } = "";
         [JsonPropertyName("sdkDir")] public string SdkDir { get; set; } = "";
         [JsonPropertyName("fingerprint")] public string Fingerprint { get; set; } = "";
@@ -62,11 +62,17 @@ internal static class GameAccountStore
     }
 
     public static string MapPath(string packId, string server)
-        => Path.Combine(StoreRoot(packId), $"active-{Sanitize(server)}.json");
+        => Path.Combine(StoreRoot(packId, server), "active.json");
 
     public static JsonObject List(string packId, string server, string mapPath = "")
     {
-        string root = StoreRoot(packId);
+        EnsureAutoSave(packId, server, mapPath);
+        return BuildList(packId, server, mapPath);
+    }
+
+    private static JsonObject BuildList(string packId, string server, string mapPath)
+    {
+        string root = StoreRoot(packId, server);
         string active = ResolveActiveSdkDir(server, mapPath);
         string activeFingerprint = active.Length > 0 ? Fingerprint(active, server) : "";
         var accounts = new JsonArray();
@@ -74,13 +80,13 @@ internal static class GameAccountStore
         {
             foreach (string dir in Directory.GetDirectories(root).OrderBy(d => d, StringComparer.OrdinalIgnoreCase))
             {
-                if (TryLoadSnapshot(Path.Combine(dir, MetaFile), out Snapshot? snapshot) && snapshot is not null)
+                if (TryLoadSnapshot(Path.Combine(dir, MetaFile), out Snapshot? snapshot)
+                    && snapshot is not null
+                    && string.Equals(snapshot.Server, server, StringComparison.OrdinalIgnoreCase))
                 {
                     accounts.Add(new JsonObject
                     {
                         ["id"] = snapshot.Id,
-                        ["display"] = snapshot.Display.Length > 0 ? snapshot.Display : snapshot.Id,
-                        ["name"] = snapshot.Name,
                         ["uid"] = snapshot.Uid,
                         ["current"] = activeFingerprint.Length > 0 && activeFingerprint == snapshot.Fingerprint,
                     });
@@ -90,19 +96,12 @@ internal static class GameAccountStore
 
         if (accounts.Count == 0 && active.Length > 0)
         {
-            Ids ids = ReadIds(server);
-            string uid = ids.RoleId.Length > 0 ? ids.RoleId
-                : ids.UserId.Length > 0 ? ids.UserId
-                : ids.AccountUid.Length > 0 ? ids.AccountUid
-                : "";
-            string name = LookupName(packId, uid);
+            string uid = ReadUid(server);
             if (uid.Length > 0)
             {
                 accounts.Add(new JsonObject
                 {
                     ["id"] = "current",
-                    ["display"] = name.Length > 0 ? $"{name}  {uid}" : uid,
-                    ["name"] = name,
                     ["uid"] = uid,
                     ["current"] = true,
                 });
@@ -111,25 +110,47 @@ internal static class GameAccountStore
         return new JsonObject { ["accounts"] = accounts };
     }
 
+    private static void EnsureAutoSave(string packId, string server, string mapPath)
+    {
+        if (IsGameRunning()) return;
+        string active = ResolveActiveSdkDir(server, mapPath);
+        if (active.Length == 0) return;
+        string fingerprint = Fingerprint(active, server);
+        string root = StoreRoot(packId, server);
+        if (Directory.Exists(root))
+        {
+            foreach (string dir in Directory.GetDirectories(root))
+            {
+                if (TryLoadSnapshot(Path.Combine(dir, MetaFile), out Snapshot? existing)
+                    && existing is not null && existing.Fingerprint == fingerprint)
+                {
+                    return;
+                }
+            }
+        }
+        try
+        {
+            CreateSnapshot(packId, server, mapPath, active, fingerprint);
+        }
+        catch { }
+    }
+
     public static JsonObject Save(string packId, string server, string mapPath = "")
     {
         EnsureGameClosed();
-        string root = StoreRoot(packId);
         string active = ResolveActiveSdkDir(server, mapPath);
         if (active.Length == 0)
         {
             throw new InvalidOperationException(ProviderData.T("provider.error.noActiveAccount"));
         }
-        string fingerprint = Fingerprint(active, server);
-        Ids ids = ReadIds(server);
-        string uid = ids.RoleId.Length > 0 ? ids.RoleId
-            : ids.UserId.Length > 0 ? ids.UserId
-            : ids.AccountUid.Length > 0 ? ids.AccountUid
-            : "";
-        string name = LookupName(packId, uid);
-        string display = name.Length > 0 ? $"{name}  {uid}"
-            : uid.Length > 0 ? uid
-            : ProviderData.T("provider.error.unnamedAccount");
+        CreateSnapshot(packId, server, mapPath, active, Fingerprint(active, server));
+        return BuildList(packId, server, mapPath);
+    }
+
+    private static void CreateSnapshot(string packId, string server, string mapPath, string active, string fingerprint)
+    {
+        string root = StoreRoot(packId, server);
+        string uid = ReadUid(server);
 
         if (Directory.Exists(root))
         {
@@ -138,13 +159,11 @@ internal static class GameAccountStore
                 if (TryLoadSnapshot(Path.Combine(dir, MetaFile), out Snapshot? existing)
                     && existing is not null && existing.Fingerprint == fingerprint)
                 {
-                    existing.Display = display;
-                    existing.Name = name;
                     existing.Uid = uid;
                     existing.Registry = CaptureRegistry(server);
                     File.WriteAllText(Path.Combine(dir, MetaFile), JsonSerializer.Serialize(existing, JsonOptions));
                     WriteActiveMap(mapPath, Path.GetFileName(active));
-                    return List(packId, server);
+                    return;
                 }
             }
         }
@@ -166,8 +185,7 @@ internal static class GameAccountStore
             var snapshot = new Snapshot
             {
                 Id = id,
-                Display = display,
-                Name = name,
+                Server = server,
                 Uid = uid,
                 SdkDir = Path.GetFileName(active),
                 Fingerprint = fingerprint,
@@ -182,7 +200,6 @@ internal static class GameAccountStore
             if (Directory.Exists(staging)) Directory.Delete(staging, true);
         }
         WriteActiveMap(mapPath, Path.GetFileName(active));
-        return List(packId, server);
     }
 
     public static JsonObject Switch(string packId, string server, string id, string mapPath = "")
@@ -193,8 +210,9 @@ internal static class GameAccountStore
         {
             throw new InvalidOperationException(ProviderData.T("provider.error.accountNotFound"));
         }
-        string snapshotPath = Path.Combine(StoreRoot(packId), id, MetaFile);
-        if (!TryLoadSnapshot(snapshotPath, out Snapshot? snapshot) || snapshot is null)
+        string snapshotPath = Path.Combine(StoreRoot(packId, server), id, MetaFile);
+        if (!TryLoadSnapshot(snapshotPath, out Snapshot? snapshot) || snapshot is null
+            || !string.Equals(snapshot.Server, server, StringComparison.OrdinalIgnoreCase))
         {
             throw new InvalidOperationException(ProviderData.T("provider.error.accountNotFound"));
         }
@@ -228,11 +246,11 @@ internal static class GameAccountStore
         }
         RestoreRegistry(server, snapshot.Registry);
         WriteActiveMap(mapPath, Path.GetFileName(active));
-        return List(packId, server);
+        return BuildList(packId, server, mapPath);
     }
 
-    private static string StoreRoot(string packId)
-        => Path.Combine(AppConfig.LocalFolder, "gamepacks", Sanitize(packId), SnapshotDir);
+    private static string StoreRoot(string packId, string server)
+        => Path.Combine(AppConfig.LocalFolder, "gamepacks", Sanitize(packId), SnapshotDir, Sanitize(server));
 
     private static string ProviderName(string server)
         => string.Equals(server, "GL", StringComparison.OrdinalIgnoreCase) ? "Gryphline" : "Hypergryph";
@@ -407,29 +425,13 @@ internal static class GameAccountStore
         catch { return false; }
     }
 
-    private static string LookupName(string packId, string uid)
+    private static string ReadUid(string server)
     {
-        if (uid.Length == 0)
-        {
-            return "";
-        }
-        try
-        {
-            foreach (string name in PackDataStore.List(packId, PackDataStore.CommunityAccountPrefix))
-            {
-                if (PackDataStore.GetText(packId, name) is not { Length: > 0 } text)
-                {
-                    continue;
-                }
-                var entry = JsonSerializer.Deserialize<PackAccountEntry>(text);
-                if (entry is not null && entry.Uid == uid && entry.Name.Length > 0)
-                {
-                    return entry.Name;
-                }
-            }
-        }
-        catch { }
-        return "";
+        Ids ids = ReadIds(server);
+        return ids.RoleId.Length > 0 ? ids.RoleId
+            : ids.UserId.Length > 0 ? ids.UserId
+            : ids.AccountUid.Length > 0 ? ids.AccountUid
+            : "";
     }
 
     private static Ids ReadIds(string server)
@@ -510,19 +512,18 @@ internal static class GameAccountStore
         }
     }
 
-    private static void EnsureGameClosed()
+    private static bool IsGameRunning()
     {
         Process[] processes = Process.GetProcessesByName("Endfield");
-        try
+        try { return processes.Length > 0; }
+        finally { foreach (Process process in processes) process.Dispose(); }
+    }
+
+    private static void EnsureGameClosed()
+    {
+        if (IsGameRunning())
         {
-            if (processes.Length > 0)
-            {
-                throw new InvalidOperationException(ProviderData.T("provider.error.gameRunning"));
-            }
-        }
-        finally
-        {
-            foreach (Process process in processes) process.Dispose();
+            throw new InvalidOperationException(ProviderData.T("provider.error.gameRunning"));
         }
     }
 }

@@ -166,6 +166,7 @@ public static partial class PackLang
             ["provider.credential.label"] = "鹰角账号 token",
             ["provider.credential.help"] = "登录[鹰角用户凭证](https://user.hypergryph.com)后，打开[账号信息页](https://web-api.hypergryph.com/account/info/hg)复制 content 到框内。",
             ["provider.panel.openH5"] = "在官方 H5 打开",
+            ["provider.panel.loginRequired"] = "请先登录账号",
             ["provider.panel.wip"] = "该内容还未开发完成",
             ["provider.panel.wipGl"] = "由于开发者没有国际服账号，也没有绑定了游戏账号的 SKPORT 社区账号 token，该内容暂时无法开发，如果您愿意提供帮助，请联系我",
             ["pool.special"] = "特许寻访",

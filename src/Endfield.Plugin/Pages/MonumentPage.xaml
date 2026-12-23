@@ -38,17 +38,22 @@
                   Margin="32,10,10,12"
                   Padding="0,0,14,0">
         <StackPanel x:Name="Stack_Content">
-            <TextBlock x:Name="Text_Error"
-                       Margin="0,40,0,0"
-                       FontSize="13"
-                       Foreground="#A6A6A6"
-                       TextWrapping="Wrap"
-                       Visibility="Collapsed" />
             <StackPanel x:Name="List_Series" />
             <StackPanel x:Name="List_Stages"
                         Visibility="Collapsed" />
         </StackPanel>
     </ScrollViewer>
+
+    <TextBlock x:Name="Text_Error"
+               Grid.Row="1"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"
+               TextAlignment="Center"
+               FontSize="16"
+               Opacity="0.75"
+               TextWrapping="Wrap"
+               Margin="24"
+               Visibility="Collapsed" />
 
     <ProgressRing x:Name="Ring_Load"
                   Grid.Row="1"

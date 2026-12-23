@@ -722,10 +722,26 @@ public static partial class SklandMethods
         if (wip) return model;
         if (token.Length == 0)
         {
-            string noCred = ProviderData.T("common.error.noCredential");
-            model["error"] = noCred;
 
-            ((JsonObject)model["panels"]!)["crisis"] = new JsonObject { ["placeholder"] = "NO INFO" };
+            string loginRequired = ProviderData.T("provider.panel.loginRequired");
+            JsonObject panelsNode = (JsonObject)model["panels"]!;
+            foreach (string mid in new[] { "sign", "crisis", "monument", "echoes", "gamedata" })
+            {
+                panelsNode[mid] = new JsonObject { ["placeholder"] = loginRequired };
+            }
+
+            if (model["items"] is JsonArray itemsNode)
+            {
+                foreach (JsonNode? item in itemsNode)
+                {
+                    if (item is JsonObject menuItem
+                        && menuItem.TryGetPropertyValue("id", out JsonNode? idNode)
+                        && idNode?.GetValue<string>() == "gamedata")
+                    {
+                        menuItem.Remove("action");
+                    }
+                }
+            }
             return model;
         }
 

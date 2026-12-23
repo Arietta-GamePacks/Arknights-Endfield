@@ -59,12 +59,13 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
         _scrollTabs.PointerWheelChanged += Tabs_PointerWheelChanged;
         _capsule = BuildCapsuleButton();
         _stackActions.Children.Add(_capsule);
-        Loaded += (_, _) => _ = LoadAsync();
+
     }
 
     public string PanelId { get; set; } = "";
     public string PanelJson { get; set; } = "";
     public string Error { get; set; } = "";
+    private string _placeholder = "";
 
     public Task InitializeAsync()
     {
@@ -73,9 +74,10 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
         {
             using var doc = JsonDocument.Parse(string.IsNullOrEmpty(PanelJson) ? "{}" : PanelJson);
             _textTitle.Text = ProviderUtil.GetString(doc.RootElement, "title");
+            _placeholder = ProviderUtil.GetString(doc.RootElement, "placeholder");
         }
         catch { }
-        return Task.CompletedTask;
+        return LoadAsync();
     }
 
     private static string ReadEmbeddedView(string resource)
@@ -98,12 +100,25 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
         {
             return;
         }
+        if (_placeholder.Length > 0)
+        {
+
+            ShowPlaceholder(_placeholder);
+            return;
+        }
         string credential = PackCredentialStore.ReadCredential(pack);
+        if (credential.Length == 0)
+        {
+
+            ShowPlaceholder(ProviderData.T("provider.panel.loginRequired"));
+            return;
+        }
         string? cacheName = CacheName(credential, "echoes-v1");
         bool painted = TryPaintModelCache(cacheName);
 
         _ringLoad.IsActive = true;
         _textError.Visibility = Visibility.Collapsed;
+        _scrollContent.Visibility = Visibility.Visible;
         try
         {
             var req = new JsonObject
@@ -759,10 +774,24 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
         return refresh;
     }
 
+    private void ShowPlaceholder(string message)
+    {
+        _ringLoad.IsActive = false;
+        _textError.Text = message;
+        _textError.Visibility = Visibility.Visible;
+        _scrollContent.Visibility = Visibility.Collapsed;
+        _stackActions.Visibility = Visibility.Collapsed;
+        _textTitle.Visibility = Visibility.Collapsed;
+        _scrollTabs.Visibility = Visibility.Collapsed;
+        _gridGroups.Visibility = Visibility.Collapsed;
+        _stackRows.Visibility = Visibility.Collapsed;
+    }
+
     private void ShowError(string message)
     {
         _textError.Text = message;
         _textError.Visibility = Visibility.Visible;
+        _scrollContent.Visibility = Visibility.Collapsed;
         _scrollTabs.Visibility = Visibility.Collapsed;
         _gridGroups.Visibility = Visibility.Collapsed;
         _stackRows.Visibility = Visibility.Collapsed;

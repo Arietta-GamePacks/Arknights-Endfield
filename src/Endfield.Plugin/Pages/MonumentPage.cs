@@ -36,6 +36,7 @@ public sealed class MonumentPage : Page, IPluginPageInitialize, IPluginPanelCont
     private bool _isLevel2;
 
     private StackPanel _stackActions = null!, _stackContent = null!, _listSeries = null!, _listStages = null!;
+    private ScrollViewer _scrollContent = null!;
     private TextBlock _textTitle = null!, _textError = null!;
     private StackPanel _panelMode = null!;
     private Image _imgMode = null!;
@@ -52,6 +53,7 @@ public sealed class MonumentPage : Page, IPluginPageInitialize, IPluginPanelCont
         _panelMode = (StackPanel)root.FindName("Panel_Mode")!;
         _imgMode = (Image)root.FindName("Img_Mode")!;
         _stackContent = (StackPanel)root.FindName("Stack_Content")!;
+        _scrollContent = (ScrollViewer)root.FindName("Scroll_Content")!;
         _textError = (TextBlock)root.FindName("Text_Error")!;
         _listSeries = (StackPanel)root.FindName("List_Series")!;
         _listStages = (StackPanel)root.FindName("List_Stages")!;
@@ -63,22 +65,25 @@ public sealed class MonumentPage : Page, IPluginPageInitialize, IPluginPanelCont
 
         _capsule = BuildCapsuleButton();
         _stackActions.Children.Add(_capsule);
-        Loaded += (_, _) => _ = LoadAsync();
+
     }
 
     public string PanelId { get; set; } = "";
     public string PanelJson { get; set; } = "";
     public string Error { get; set; } = "";
+    private string _placeholder = "";
 
     public Task InitializeAsync()
     {
+
         try
         {
             using var doc = JsonDocument.Parse(string.IsNullOrEmpty(PanelJson) ? "{}" : PanelJson);
             _textTitle.Text = ProviderUtil.GetString(doc.RootElement, "title");
+            _placeholder = ProviderUtil.GetString(doc.RootElement, "placeholder");
         }
         catch { }
-        return Task.CompletedTask;
+        return LoadAsync();
     }
 
     private static string ReadEmbeddedView(string resource)
@@ -101,13 +106,26 @@ public sealed class MonumentPage : Page, IPluginPageInitialize, IPluginPanelCont
         {
             return;
         }
+        if (_placeholder.Length > 0)
+        {
+
+            ShowPlaceholder(_placeholder);
+            return;
+        }
         string credential = PackCredentialStore.ReadCredential(pack);
+        if (credential.Length == 0)
+        {
+
+            ShowPlaceholder(ProviderData.T("provider.panel.loginRequired"));
+            return;
+        }
         string? cacheName = CacheName(credential);
         bool painted = TryPaintModelCache(cacheName);
         string? modeBeforeRefresh = painted ? _modeKey : null;
 
         _ringLoad.IsActive = true;
         _textError.Visibility = Visibility.Collapsed;
+        _scrollContent.Visibility = Visibility.Visible;
         try
         {
             var req = new JsonObject
@@ -1070,10 +1088,24 @@ public sealed class MonumentPage : Page, IPluginPageInitialize, IPluginPanelCont
         rootPanel.Children.Add(body);
     }
 
+    private void ShowPlaceholder(string message)
+    {
+        _ringLoad.IsActive = false;
+        _textError.Text = message;
+        _textError.Visibility = Visibility.Visible;
+        _scrollContent.Visibility = Visibility.Collapsed;
+        _stackActions.Visibility = Visibility.Collapsed;
+        _textTitle.Visibility = Visibility.Collapsed;
+        _listSeries.Visibility = Visibility.Collapsed;
+        _listStages.Visibility = Visibility.Collapsed;
+        _panelMode.Visibility = Visibility.Collapsed;
+    }
+
     private void ShowError(string message)
     {
         _textError.Text = message;
         _textError.Visibility = Visibility.Visible;
+        _scrollContent.Visibility = Visibility.Collapsed;
         _listSeries.Visibility = Visibility.Collapsed;
         _listStages.Visibility = Visibility.Collapsed;
         _panelMode.Visibility = Visibility.Collapsed;

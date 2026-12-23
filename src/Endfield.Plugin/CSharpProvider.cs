@@ -13,7 +13,7 @@ namespace Endfield.Plugin;
 internal static class CSharpProvider
 {
     private const string PackId = "arknights-endfield";
-    private const string PackVersion = "1.0.1";
+    private const string PackVersion = "1.0.1.1";
 
     private static readonly HashSet<string> OwnedMethods = new(StringComparer.Ordinal)
     {
