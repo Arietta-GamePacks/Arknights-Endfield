@@ -104,6 +104,15 @@ internal static class PackManifest
                 Names = PackLang.ByLang("pack.server.cn"),
 
                 ServerIcon = "assets/launcher/endfield/server-skland.png",
+
+                CloudGame = new PackCloudGameDraft
+                {
+                    Url = "https://endfield.hypergryph.com/cloud",
+
+                    Icon = "assets/launcher/endfield/cloud_icon_white.ico",
+
+                    ButtonIcon = "assets/launcher/endfield/cloud_icon_white.png",
+                },
             },
             new PackServerDraft
             {

@@ -356,7 +356,6 @@ internal static class GachaCalc
                 };
                 if (pull.IsFree)
                 {
-                    row["mark"] = GachaData.T("gacha.mark.free");
                     row["markColor"] = GachaData.FreeMarkColor;
                 }
                 if (resetHi)
@@ -828,7 +827,7 @@ internal static class GachaCalc
                 },
                 ["pityPoint"] = pityPoint,
                 ["pityGuarantee"] = guarantee,
-                ["showUpColumn"] = items6.Any(item => GText(item["mark"]).Length > 0),
+                ["showUpColumn"] = items6.Any(item => GText(item["mark"]).Length > 0 || GText(item["markColor"]).Length > 0),
             });
         }
 
@@ -1081,6 +1080,13 @@ public static partial class GachaMethods
     {
         if (string.IsNullOrEmpty(packId) || string.IsNullOrEmpty(key)) return;
         Arietta.Features.GamePacks.PackDataStore.SetText(packId, CacheName(key), cache.ToJsonString());
+    }
+
+    public static void DeleteRecords(string packId, string credential)
+    {
+        if (string.IsNullOrEmpty(packId) || string.IsNullOrEmpty(credential)) return;
+        byte[] hash = SHA1.HashData(Encoding.UTF8.GetBytes(credential));
+        Arietta.Features.GamePacks.PackDataStore.Delete(packId, CacheName(Convert.ToHexString(hash).ToLowerInvariant()[..16]));
     }
 
     private static JsonObject CacheCredential(JsonObject cache) => new()
@@ -1607,7 +1613,7 @@ public static partial class GachaMethods
             ["version"] = "1.3",
             ["exporter"] = new JsonObject
             {
-                ["name"] = $"{PackInfo.Id}-provider",
+                ["name"] = "Arietta-Endfield GamePacks",
                 ["version"] = PackInfo.Version,
                 ["exported_at"] = DateTimeOffset.Now.ToString("yyyy-MM-ddTHH:mm:sszzz", CultureInfo.InvariantCulture),
             },

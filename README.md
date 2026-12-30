@@ -34,7 +34,7 @@ Development takes effort. If you find this project useful, you can support me on
 
 ## Screenshots
 
-![Arknights: Endfield running in Arietta](./screenshot.jpg)
+![Arknights: Endfield running in Arietta](./src/image/screenshot.jpg)
 
 ## License
 

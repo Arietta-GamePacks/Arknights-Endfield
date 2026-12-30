@@ -13,12 +13,13 @@ namespace Endfield.Plugin;
 internal static class CSharpProvider
 {
     private const string PackId = "arknights-endfield";
-    private const string PackVersion = "1.0.1.1";
+    private const string PackVersion = "1.0.2";
 
     private static readonly HashSet<string> OwnedMethods = new(StringComparer.Ordinal)
     {
         "ping",
         "notice",
+        "briefing-model",
         "background",
         "accounts",
         "account-save",
@@ -39,6 +40,9 @@ internal static class CSharpProvider
 
         "update-run",
         "predownload-run",
+        "repair-run",
+
+        "repair",
     };
 
     internal static IReadOnlySet<string> HandledMethods => OwnedMethods;
@@ -64,6 +68,7 @@ internal static class CSharpProvider
             {
                 "ping" => Ping(p),
                 "notice" => await LauncherMethods.Notice(p, ct).ConfigureAwait(false),
+                "briefing-model" => await LauncherMethods.BriefingModel(p, ct).ConfigureAwait(false),
                 "background" => await LauncherMethods.Background(p, ct).ConfigureAwait(false),
                 "accounts" => await LauncherMethods.Accounts(p, ct).ConfigureAwait(false),
                 "account-save" => await LauncherMethods.SaveAccount(p, ct).ConfigureAwait(false),
@@ -77,6 +82,7 @@ internal static class CSharpProvider
                 "echoes-model" => await SklandMethods.EchoesModel(p, ct).ConfigureAwait(false),
                 "fetch" => await GachaMethods.Fetch(p, ct).ConfigureAwait(false),
                 "update" => await UpdateMethods.Update(p, ct).ConfigureAwait(false),
+                "repair" => await UpdateMethods.Repair(p, ct).ConfigureAwait(false),
                 "gacha-stats" => await GachaMethods.GachaStats(p, ct).ConfigureAwait(false),
                 "gacha-model" => await GachaMethods.GachaModel(p, ct).ConfigureAwait(false),
                 "gacha-export" => await GachaMethods.GachaExport(p, ct).ConfigureAwait(false),
@@ -105,7 +111,7 @@ internal static class CSharpProvider
     {
         string[] capabilities =
         [
-            "accounts", "account-save", "account-switch", "fetch", "notice", "background", "update", "gacha-stats",
+            "accounts", "account-save", "account-switch", "fetch", "notice", "briefing-model", "background", "update", "repair", "gacha-stats",
             "gacha-url", "gacha-model", "gacha-export", "gacha-import",
             "skland-overview", "community-model", "community-action", "crisis-data",
             "monument-model", "echoes-model",

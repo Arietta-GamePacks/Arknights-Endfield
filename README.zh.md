@@ -33,7 +33,7 @@
 
 ## 截图
 
-![Arietta 启动终末地](./screenshot.jpg)
+![Arietta 启动终末地](./src/image/screenshot.jpg)
 
 ## 许可
 

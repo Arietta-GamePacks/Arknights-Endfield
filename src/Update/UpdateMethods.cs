@@ -382,9 +382,15 @@ public static partial class UpdateMethods
         {
             p = new JsonObject();
         }
-        ProviderData.SetLanguage(p["ui_lang"]?.GetValue<string>());
+            ProviderData.SetLanguage(p["ui_lang"]?.GetValue<string>());
 
-        string packDir = (p["pack_dir"]?.GetValue<string>() ?? "").Trim();
+            if (method == "repair-run")
+            {
+                await RepairStreamAsync(p, ct, onLine).ConfigureAwait(false);
+                return;
+            }
+
+            string packDir = (p["pack_dir"]?.GetValue<string>() ?? "").Trim();
         if (packDir.Length == 0)
         {
             throw new InvalidOperationException(ProviderData.T("provider.error.updateNoPackDir"));
@@ -424,8 +430,17 @@ public static partial class UpdateMethods
                 ["method"] = method,
                 ["params"] = p.DeepClone(),
             }.ToJsonString();
-            await process.StandardInput.WriteLineAsync(request).ConfigureAwait(false);
-            await process.StandardInput.DisposeAsync().ConfigureAwait(false);
+            try
+            {
+
+                await process.StandardInput.WriteLineAsync(request.AsMemory(), ct).ConfigureAwait(false);
+                await process.StandardInput.FlushAsync(ct).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
+            {
+
+                LogBridge("stdin_write_fail", ex.Message);
+            }
 
             Task stderr = Task.Run(async () =>
             {
@@ -439,6 +454,7 @@ public static partial class UpdateMethods
                 catch { }
             }, CancellationToken.None);
 
+            JsonArray parts = p["delta"]?["parts"] as JsonArray ?? new JsonArray();
             bool sawErrorLine = false;
             while (await process.StandardOutput.ReadLineAsync(ct).ConfigureAwait(false) is { } line)
             {
@@ -447,6 +463,13 @@ public static partial class UpdateMethods
                     continue;
                 }
                 ct.ThrowIfCancellationRequested();
+                if (TryReadNeedUrl(line, out int needIndex, out bool indexValid))
+                {
+
+                    await HandleNeedUrlAsync(process, p, method, parts, needIndex, indexValid, ct)
+                        .ConfigureAwait(false);
+                    continue;
+                }
                 if (!sawErrorLine)
                 {
                     try
@@ -474,6 +497,8 @@ public static partial class UpdateMethods
         }
         finally
         {
+
+            try { process.StandardInput.Dispose(); } catch { }
             try
             {
                 if (!process.HasExited)
@@ -484,4 +509,142 @@ public static partial class UpdateMethods
             catch { }
         }
     }
+
+    private static bool TryReadNeedUrl(string line, out int index, out bool indexValid)
+    {
+        index = -1;
+        indexValid = false;
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(line);
+            JsonElement root = doc.RootElement;
+            if (root.ValueKind != JsonValueKind.Object
+                || !root.TryGetProperty("ok", out JsonElement ok)
+                || ok.ValueKind != JsonValueKind.True
+                || !root.TryGetProperty("result", out JsonElement res)
+                || res.ValueKind != JsonValueKind.Object
+                || !res.TryGetProperty("type", out JsonElement type)
+                || type.ValueKind != JsonValueKind.String
+                || type.GetString() != "need_url")
+            {
+                return false;
+            }
+            if (res.TryGetProperty("index", out JsonElement idx)
+                && idx.ValueKind == JsonValueKind.Number
+                && idx.TryGetInt32(out int parsed)
+                && parsed >= 0)
+            {
+                index = parsed;
+                indexValid = true;
+            }
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    private static async Task HandleNeedUrlAsync(Process process, JsonObject requestParams, string method,
+        JsonArray parts, int index, bool indexValid, CancellationToken ct)
+    {
+        if (!indexValid)
+        {
+            LogBridge("need_url_bad_index", "index missing or invalid");
+            return;
+        }
+        if (index >= parts.Count)
+        {
+            LogBridge("need_url_bad_index", $"index={index} out of range (parts={parts.Count})");
+            await ReplyUrlAsync(process, index, "", ct).ConfigureAwait(false);
+            return;
+        }
+        string url = await FetchFreshPartUrlAsync(requestParams, method, index, ct).ConfigureAwait(false);
+        await ReplyUrlAsync(process, index, url, ct).ConfigureAwait(false);
+    }
+
+    private static async Task<string> FetchFreshPartUrlAsync(JsonObject requestParams, string method,
+        int index, CancellationToken ct)
+    {
+        try
+        {
+
+            string? server = InferServerFromPartUrl(requestParams, index);
+            string gameDir = requestParams["game_dir"] is JsonValue gv && gv.TryGetValue<string>(out string? gd)
+                ? gd : "";
+            var query = new JsonObject { ["dir"] = gameDir };
+            if (server is not null)
+            {
+                query["server"] = server;
+            }
+
+            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeoutCts.CancelAfter(TimeSpan.FromSeconds(25));
+            object result = await Update(query, timeoutCts.Token).ConfigureAwait(false);
+            string key = method == "predownload-run" ? "pre_delta" : "delta";
+            JsonNode? parts = result is JsonObject obj ? obj[key]?["parts"] : null;
+            if (parts is not JsonArray arr || index >= arr.Count)
+            {
+                LogBridge("need_url_bad_index", $"index={index} reason={key}.parts unavailable");
+                return "";
+            }
+            string url = arr[index]?["url"]?.GetValue<string>() ?? "";
+            if (url.Length == 0)
+            {
+                LogBridge("need_url_empty", $"index={index} reason=provider returned empty url");
+            }
+            return url;
+        }
+        catch (Exception ex)
+        {
+            LogBridge("need_url_provider_fail", $"index={index} {ex.GetType().Name}: {ex.Message}");
+            return "";
+        }
+    }
+
+    private static string? InferServerFromPartUrl(JsonObject requestParams, int index)
+    {
+        if (requestParams["server"] is JsonValue sv && sv.TryGetValue<string>(out string? s)
+            && !string.IsNullOrWhiteSpace(s))
+        {
+            return s;
+        }
+        string url = requestParams["delta"]?["parts"]?[index]?["url"]?.GetValue<string>() ?? "";
+        if (url.IndexOf("hg-cdn.com", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return "GL";
+        }
+
+        if (url.IndexOf("/2/2/", StringComparison.Ordinal) >= 0)
+        {
+            return "BILI";
+        }
+        return "CN";
+    }
+
+    private static async Task ReplyUrlAsync(Process process, int index, string url, CancellationToken ct)
+    {
+        if (ct.IsCancellationRequested)
+        {
+            return;
+        }
+        string reply = new JsonObject
+        {
+            ["type"] = "url",
+            ["index"] = index,
+            ["url"] = url,
+        }.ToJsonString();
+        try
+        {
+            await process.StandardInput.WriteLineAsync(reply.AsMemory(), ct).ConfigureAwait(false);
+            await process.StandardInput.FlushAsync(ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
+        {
+            LogBridge("need_url_reply_fail", $"index={index} {ex.Message}");
+        }
+    }
+
+    private static void LogBridge(string tag, string message)
+        => Debug.WriteLine($"[pack-updater] {tag} {message}");
 }

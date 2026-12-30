@@ -21,6 +21,7 @@
     <EmbeddedResource Include="Pages\EchoesPage.xaml" />
     <EmbeddedResource Include="Pages\MonumentPage.xaml" />
     <EmbeddedResource Include="Pages\PackSectionPage.xaml" />
+    <EmbeddedResource Include="Pages\GachaPage.xaml" />
 
     <EmbeddedResource Include="Settings\SettingsPage.xaml" />
     <Page Remove="Pages\*.xaml" />

@@ -61,11 +61,16 @@ internal static class GachaData
     {
         "up" => ("up!", ""),
         "former_up" => ("up!", FormerUpColor),
-        "free" => (TIn(lang, "gacha.mark.free"), FreeMarkColor),
+        "free" => ("", FreeMarkColor),
         _ => ("", ""),
     };
 
-    internal static string TagText(string tagKey, string? lang) => TIn(lang, $"gacha.tag.{tagKey}");
+    internal static string TagText(string tagKey, string? lang)
+    {
+
+        string sid = tagKey == "former_up" ? "gacha.tag.formerUp" : $"gacha.tag.{tagKey}";
+        return TIn(lang, sid);
+    }
 
     internal static string T(string sid, params object[] args) => TIn(null, sid, args);
 

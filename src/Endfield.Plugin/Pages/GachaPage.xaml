@@ -1,0 +1,221 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid.RowDefinitions>
+        <RowDefinition Height="44" />
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0">
+
+        <StackPanel Margin="32,0,0,0"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="4">
+            <TextBlock x:Name="Text_Title"
+                       VerticalAlignment="Center"
+                       FontSize="20"
+                       FontWeight="Bold" />
+            <Button x:Name="Button_Legend"
+                    Width="28"
+                    Height="28"
+                    Padding="0"
+                    BorderThickness="0"
+                    VerticalAlignment="Center">
+                <FontIcon x:Name="Icon_Legend"
+                          Glyph="&#xE946;"
+                          FontSize="14"
+                          IsTextScaleFactorEnabled="False" />
+            </Button>
+        </StackPanel>
+        <StackPanel HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="12">
+            <TextBlock x:Name="Text_Elapsed"
+                       VerticalAlignment="Center"
+                       FontSize="12" />
+            <ComboBox x:Name="Combo_Account"
+                      MinWidth="140"
+                      VerticalAlignment="Center" />
+            <SplitButton x:Name="Button_Update" Height="32">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ProgressRing x:Name="Ring_Load"
+                                  Width="16"
+                                  Height="16"
+                                  IsActive="False"
+                                  Visibility="Collapsed" />
+                    <FontIcon Margin="0,2,0,0" FontSize="14" Glyph="&#xE72C;" />
+                    <TextBlock x:Name="Text_Refresh" VerticalAlignment="Center" />
+                </StackPanel>
+                <SplitButton.Flyout>
+                    <MenuFlyout x:Name="Menu_Update">
+                        <MenuFlyoutItem x:Name="Menu_FullRefresh" />
+                        <MenuFlyoutItem x:Name="Menu_Log" Visibility="Collapsed" />
+                        <MenuFlyoutItem x:Name="Menu_Paste" Visibility="Collapsed" />
+                    </MenuFlyout>
+                </SplitButton.Flyout>
+            </SplitButton>
+            <Button x:Name="Button_Settings" Height="32" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Margin="0,2,0,0" FontSize="14" Glyph="&#xE713;" />
+                    <TextBlock x:Name="Text_Settings" VerticalAlignment="Center" />
+                </StackPanel>
+                <Button.Flyout>
+                    <Flyout>
+                        <StackPanel MinWidth="200" Spacing="8">
+                            <TextBlock x:Name="Text_SettingsTitle" FontSize="16" />
+                            <TextBlock x:Name="Text_LinkHelp"
+                                       Margin="0,8,0,0"
+                                       TextWrapping="Wrap" />
+                            <TextBlock x:Name="Text_LinkHelpDesc"
+                                       Margin="0,-4,0,0"
+                                       FontSize="12"
+                                       TextWrapping="Wrap" />
+                            <Button x:Name="Button_ClearCache" HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon FontSize="16" Glyph="&#xEA99;" />
+                                    <TextBlock x:Name="Text_ClearCache" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="Button_Language"
+                                    HorizontalAlignment="Stretch"
+                                    Margin="0,4,0,0">
+                                <Button.Flyout>
+                                    <Flyout Placement="Left">
+                                        <StackPanel MinWidth="200">
+                                            <ComboBox x:Name="Combo_GachaLanguage"
+                                                      HorizontalAlignment="Stretch" />
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                                <TextBlock x:Name="Text_Language" />
+                            </Button>
+                            <MenuFlyoutSeparator />
+                            <Button x:Name="Button_ImportExport" HorizontalAlignment="Stretch">
+                                <Button.Flyout>
+                                    <Flyout>
+                                        <StackPanel MinWidth="200" Spacing="8">
+                                            <Button x:Name="Button_Export" HorizontalAlignment="Stretch">
+                                                <Button.Flyout>
+                                                    <MenuFlyout Placement="Left">
+                                                        <MenuFlyoutItem x:Name="Menu_Export" />
+                                                    </MenuFlyout>
+                                                </Button.Flyout>
+                                                <TextBlock x:Name="Text_ExportAs" />
+                                            </Button>
+                                            <Button x:Name="Button_Import" HorizontalAlignment="Stretch">
+                                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                                    <FontIcon FontSize="16" Glyph="&#xE896;" />
+                                                    <TextBlock x:Name="Text_ImportRecords" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                                <TextBlock x:Name="Text_ImportExport" />
+                            </Button>
+                            <Button x:Name="Button_HidePools" HorizontalAlignment="Stretch">
+                                <Button.Flyout>
+                                    <Flyout>
+                                        <ListView x:Name="List_PoolsSelect"
+                                                  MinWidth="200"
+                                                  SelectionMode="Multiple" />
+                                    </Flyout>
+                                </Button.Flyout>
+                                <TextBlock x:Name="Text_HidePools" />
+                            </Button>
+
+                            <Button x:Name="Button_DeletePlayer" HorizontalAlignment="Stretch">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <FontIcon x:Name="Icon_DeletePlayer" FontSize="14" Glyph="&#xE74D;" />
+                                    <TextBlock x:Name="Text_DeletePlayer" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button x:Name="Button_Pane"
+                    Height="32"
+                    BorderThickness="0"
+                    CornerRadius="14,0,0,14">
+                <FontIcon Margin="6,2,4,0"
+                          FontSize="18"
+                          Glyph="&#xE8A0;"
+                          IsTextScaleFactorEnabled="False" />
+            </Button>
+        </StackPanel>
+    </Grid>
+
+    <InfoBar Grid.Row="1"
+             x:Name="InfoBar_Bar"
+             Margin="24,0,24,8"
+             IsClosable="True"
+             IsOpen="False"
+             Severity="Informational" />
+
+    <SplitView Grid.Row="2"
+               x:Name="Split_Items"
+               BorderThickness="0"
+               CornerRadius="12,0,0,12"
+               DisplayMode="Overlay"
+               OpenPaneLength="508"
+               PanePlacement="Right">
+        <SplitView.Content>
+            <Grid>
+                <ScrollViewer x:Name="Scroll_Pools"
+                              HorizontalScrollBarVisibility="Auto"
+                              HorizontalScrollMode="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              VerticalScrollMode="Auto"
+                              Visibility="Collapsed">
+                    <StackPanel x:Name="Stack_Pools"
+                                Margin="24,8,24,16"
+                                Orientation="Horizontal"
+                                Spacing="12" />
+                </ScrollViewer>
+                <StackPanel x:Name="Panel_Empty"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                    <FontIcon x:Name="Icon_Empty"
+                              HorizontalAlignment="Center"
+                              FontSize="40"
+                              Glyph="&#xF4A5;" />
+                    <TextBlock x:Name="Text_EmptyTitle"
+                               Margin="0,12,0,0"
+                               HorizontalAlignment="Center"
+                               FontSize="16" />
+                    <TextBlock x:Name="Text_AuthHint"
+                               MaxWidth="420"
+                               Margin="0,6,0,0"
+                               HorizontalAlignment="Center"
+                               FontSize="12"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Visibility="Collapsed" />
+                    <TextBlock x:Name="Text_ErrorEmpty"
+                               MaxWidth="420"
+                               Margin="0,6,0,0"
+                               HorizontalAlignment="Center"
+                               FontSize="12"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap"
+                               Visibility="Collapsed" />
+                    <Button x:Name="Button_Login"
+                            Margin="0,16,0,0"
+                            HorizontalAlignment="Center"
+                            Visibility="Collapsed" />
+                </StackPanel>
+            </Grid>
+        </SplitView.Content>
+        <SplitView.Pane>
+            <GridView x:Name="List_Items"
+                      Padding="24,12,24,12"
+                      SelectionMode="None" />
+        </SplitView.Pane>
+    </SplitView>
+</Grid>

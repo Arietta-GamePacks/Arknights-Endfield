@@ -538,18 +538,21 @@ public static partial class SklandMethods
                     };
                     string[] labels = ["common.normal", "skland.echoes.hard", "skland.echoes.cruel"];
                     var diffs = new JsonArray();
+                    var records = new JsonObject?[trio.Length];
                     for (int i = 0; i < trio.Length; i++)
                     {
+                        records[i] = await EchoRecord(trio[i], imgDir, ct).ConfigureAwait(false);
                         diffs.Add(new JsonObject
                         {
                             ["label"] = ProviderData.T(labels[i]),
-                            ["record"] = await EchoRecord(trio[i], imgDir, ct).ConfigureAwait(false),
+                            ["record"] = records[i],
                         });
                     }
                     var stars = new JsonArray();
                     for (int i = 0; i < trio.Length; i++)
                     {
-                        stars.Add(Bool(SkProp(trio[i], "isPass"))
+
+                        stars.Add(records[i] is not null
                             ? new JsonObject { ["tone"] = i == 2 && Bool(SkProp(dg, "plusTask")) ? "gold" : "white" }
                             : new JsonObject { ["tone"] = "off" });
                     }

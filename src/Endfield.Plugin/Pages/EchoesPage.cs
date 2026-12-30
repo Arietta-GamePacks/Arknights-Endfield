@@ -317,6 +317,14 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
                 row.Diffs.Add(diff);
             }
         }
+
+        for (int i = 0; i < row.Stars.Count && i < row.Diffs.Count; i++)
+        {
+            if (row.Diffs[i].Record is null)
+            {
+                row.Stars[i] = "off";
+            }
+        }
         return row;
     }
 
@@ -511,18 +519,24 @@ public sealed class EchoesPage : Page, IPluginPageInitialize, IPluginPanelConten
         }
     }
 
+    private UIElement BuildStar(string tone)
+    {
+        bool off = tone == "off";
+        return new FontIcon
+        {
+            Glyph = off ? "\uE734" : "\uE735",
+            FontSize = 16,
+            Foreground = off ? Res("PnStarOff")
+                : tone == "gold" ? Accent() : Res("PnStarWhite"),
+        };
+    }
+
     private Border BuildRowCard(RowVm row)
     {
         StackPanel headRight = new() { Orientation = Orientation.Horizontal, Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
         foreach (string tone in row.Stars)
         {
-            headRight.Children.Add(new FontIcon
-            {
-                Glyph = tone == "off" ? "\uE735" : "\uE734",
-                FontSize = 16,
-                Foreground = tone == "gold" ? Res("PnStarGold")
-                    : tone == "white" ? Res("PnStarWhite") : Res("PnStarOff"),
-            });
+            headRight.Children.Add(BuildStar(tone));
         }
         FontIcon chevron = new() { Glyph = "\uE76C", FontSize = 11, Foreground = Res("PnTextSecondary") };
 

@@ -35,6 +35,7 @@ public sealed class EndfieldPackPlugin : IPackPlugin, IPackManifestProvider
         "sign" => typeof(PackSectionPage).FullName!,
         "crisis" => typeof(PackSectionPage).FullName!,
         "game-settings" => typeof(SettingsPage).FullName!,
+        "gacha" => typeof(GachaPage).FullName!,
         _ => null,
     };
 
