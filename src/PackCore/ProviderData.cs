@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -39,6 +39,8 @@ public static class ProviderData
     {
         ["CN"] = new("https://launcher.hypergryph.com/api/proxy/web/batch_proxy",
             "6LL0KJuqHBVz33WK", "1", "1", "5", "zh-cn"),
+        ["BILI"] = new("https://launcher.hypergryph.com/api/proxy/web/batch_proxy",
+            "6LL0KJuqHBVz33WK", "2", "2", "5", "zh-cn"),
         ["GL"] = new("https://launcher.gryphline.com/api/proxy/web/batch_proxy",
             "YDUTE5gscDZ229CW", "6", "6", "3", null),
     };
